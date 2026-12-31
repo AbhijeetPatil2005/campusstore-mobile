@@ -79,6 +79,7 @@ Guests and signed-in users can read the catalogue but cannot change it. See [doc
 
 | Scenario | Expected |
 | --- | --- |
+| Add 2 notebooks (₹50) and 1 pen (₹30) | Bar shows 3 items and ₹130.00 on Home and category pages |
 | Start without `.env` | "Supabase is not configured", no crash |
 | Open each category | Only its products from the database, two per row |
 | Open Stationery or Study Gear (odd count) | Last card stays half width, count is correct |
@@ -118,3 +119,4 @@ Taken in Chrome at phone size, using a local Supabase.
 | `assignment-10` | Category products from Supabase, local data removed |
 | `assignment-11` | Shared cart in React Context, ADD puts a product in the cart |
 | `assignment-12` | Quantity controls on product cards |
+| `assignment-13` | Floating cart summary with derived totals |

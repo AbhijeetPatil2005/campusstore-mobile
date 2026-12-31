@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -8,17 +9,28 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
+import FloatingCartBar from '@/components/FloatingCartBar';
 import StatusMessage from '@/components/StatusMessage';
 import { Colors } from '@/constants/theme';
 import type { Category } from '@/types/category';
 import { catalogueErrorMessage, toCategory } from '@/utils/catalogue';
 import { MISSING_CONFIG_MESSAGE, supabase } from '../../../utils/supabase';
 
+const IOS_TAB_BAR_HEIGHT = 49;
+
 export default function HomeScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  // iOS draws the tab bar over the screen. Android and web place it below.
+  const tabBarOffset =
+    Platform.OS === 'ios' ? insets.bottom + IOS_TAB_BAR_HEIGHT : 0;
+
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
 
@@ -115,6 +127,7 @@ export default function HomeScreen() {
         </View>
 
         <ScrollView
+          style={styles.scrollArea}
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
         >
@@ -152,6 +165,7 @@ export default function HomeScreen() {
             </View>
           )}
         </ScrollView>
+        <FloatingCartBar bottomOffset={tabBarOffset} />
       </View>
     </SafeAreaView>
   );
@@ -239,6 +253,9 @@ const styles = StyleSheet.create({
     marginTop: 8,
     fontSize: 14,
     color: Colors.inkSoft,
+  },
+  scrollArea: {
+    flex: 1,
   },
   scrollContent: {
     paddingHorizontal: 20,

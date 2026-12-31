@@ -27,3 +27,16 @@ export function decrementItem(items: CartItem[], productId: string): CartItem[] 
 export function countOf(items: CartItem[], productId: string): number {
   return items.find((item) => item.product.id === productId)?.count ?? 0;
 }
+
+export function totalCount(items: CartItem[]): number {
+  return items.reduce((sum, item) => sum + item.count, 0);
+}
+
+// Adds in paise, because decimals like 0.1 + 0.2 are not exact in JavaScript.
+export function totalPrice(items: CartItem[]): number {
+  const paise = items.reduce(
+    (sum, item) => sum + Math.round(item.product.price * 100) * item.count,
+    0,
+  );
+  return paise / 100;
+}

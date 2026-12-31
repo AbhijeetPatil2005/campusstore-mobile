@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import FloatingCartBar from '@/components/FloatingCartBar';
 import ProductCard from '@/components/ProductCard';
 import StatusMessage from '@/components/StatusMessage';
 import { Colors } from '@/constants/theme';
-import { useCart } from '@/context/CartContext';
 import type { Category } from '@/types/category';
 import type { Product } from '@/types/product';
 import {
@@ -21,7 +21,6 @@ type GridCell = Product | null;
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { cartItems, getProductCount } = useCart();
 
   const [category, setCategory] = useState<Category | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
@@ -92,59 +91,52 @@ export default function CategoryScreen() {
     <SafeAreaView style={styles.container} edges={['bottom', 'left', 'right']}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
-      {loading ? (
-        <StatusMessage loading title="Loading products..." />
-      ) : error ? (
-        <StatusMessage
-          title="Products did not load"
-          text={error}
-          actionLabel={supabase ? 'Try again' : undefined}
-          onAction={() => setAttempt((current) => current + 1)}
-        />
-      ) : !category ? (
-        <StatusMessage
-          title="Category not found"
-          text={`There is no category with ID ${id}. Go back and pick one from Home.`}
-        />
-      ) : (
-        <FlatList
-          data={cells}
-          renderItem={({ item }) => (
-            <View style={styles.cell}>
-              {item && <ProductCard product={item} />}
-            </View>
-          )}
-          keyExtractor={(item) => item?.id ?? 'empty-cell'}
-          numColumns={2}
-          columnWrapperStyle={styles.row}
-          contentContainerStyle={styles.list}
-          ListHeaderComponent={
-            <View style={styles.header}>
-              <Text style={styles.title}>{category.name}</Text>
-              <Text style={styles.count}>
-                {products.length}{' '}
-                {products.length === 1 ? 'product' : 'products'}
-              </Text>
-              {/* Temporary, until the cart has its own summary. */}
-              <Text style={styles.count}>
-                In cart:{' '}
-                {cartItems
-                  .map(
-                    ({ product }) =>
-                      `${product.name} × ${getProductCount(product.id)}`,
-                  )
-                  .join(', ') || 'nothing yet'}
-              </Text>
-            </View>
-          }
-          ListEmptyComponent={
-            <StatusMessage
-              title="Nothing here yet"
-              text={`${category.name} is a real shelf, but it has no products right now. Check back soon.`}
-            />
-          }
-        />
-      )}
+      <View style={styles.content}>
+        {loading ? (
+          <StatusMessage loading title="Loading products..." />
+        ) : error ? (
+          <StatusMessage
+            title="Products did not load"
+            text={error}
+            actionLabel={supabase ? 'Try again' : undefined}
+            onAction={() => setAttempt((current) => current + 1)}
+          />
+        ) : !category ? (
+          <StatusMessage
+            title="Category not found"
+            text={`There is no category with ID ${id}. Go back and pick one from Home.`}
+          />
+        ) : (
+          <FlatList
+            data={cells}
+            renderItem={({ item }) => (
+              <View style={styles.cell}>
+                {item && <ProductCard product={item} />}
+              </View>
+            )}
+            keyExtractor={(item) => item?.id ?? 'empty-cell'}
+            numColumns={2}
+            columnWrapperStyle={styles.row}
+            contentContainerStyle={styles.list}
+            ListHeaderComponent={
+              <View style={styles.header}>
+                <Text style={styles.title}>{category.name}</Text>
+                <Text style={styles.count}>
+                  {products.length}{' '}
+                  {products.length === 1 ? 'product' : 'products'}
+                </Text>
+              </View>
+            }
+            ListEmptyComponent={
+              <StatusMessage
+                title="Nothing here yet"
+                text={`${category.name} is a real shelf, but it has no products right now. Check back soon.`}
+              />
+            }
+          />
+        )}
+      </View>
+      <FloatingCartBar />
     </SafeAreaView>
   );
 }
@@ -153,6 +145,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.page,
+  },
+  content: {
+    flex: 1,
   },
   list: {
     padding: 16,

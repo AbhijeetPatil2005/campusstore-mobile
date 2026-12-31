@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { addItem, countOf, decrementItem } from '../src/utils/cart.ts';
+import {
+  addItem,
+  countOf,
+  decrementItem,
+  totalCount,
+  totalPrice,
+} from '../src/utils/cart.ts';
 
 const product = (id, price, name = `Product ${id}`) => ({
   id,
@@ -48,4 +54,28 @@ test('decrement lowers the count, then removes the row at zero', () => {
 test('decrementing an unknown id leaves the other rows alone', () => {
   const cart = addItem([], notebook);
   assert.deepEqual(decrementItem(cart, 'missing'), cart);
+});
+
+test('totals: two 50 rupee notebooks and one 30 rupee pen', () => {
+  const pen = product('2', 30, 'Black Gel Pen');
+  let cart = addItem(addItem(addItem([], notebook), notebook), pen);
+  assert.equal(totalCount(cart), 3);
+  assert.equal(totalPrice(cart), 130);
+
+  cart = decrementItem(cart, '1');
+  assert.equal(totalCount(cart), 2);
+  assert.equal(totalPrice(cart), 80);
+});
+
+test('totals stay exact for prices with paise', () => {
+  const cart = [
+    { product: product('1', 0.1), count: 1 },
+    { product: product('2', 0.2), count: 1 },
+  ];
+  assert.equal(totalPrice(cart), 0.3);
+});
+
+test('an empty cart totals zero', () => {
+  assert.equal(totalCount([]), 0);
+  assert.equal(totalPrice([]), 0);
 });

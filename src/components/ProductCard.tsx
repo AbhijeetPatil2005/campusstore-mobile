@@ -4,6 +4,7 @@ import QuantityStepper from '@/components/QuantityStepper';
 import { Colors } from '@/constants/theme';
 import { useCart } from '@/context/CartContext';
 import type { Product } from '@/types/product';
+import { formatRupees } from '@/utils/format';
 
 type ProductCardProps = {
   product: Product;
@@ -26,7 +27,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       <Text style={styles.quantity}>{product.quantity}</Text>
 
       <View style={styles.bottomRow}>
-        <Text style={styles.price}>₹{product.price}</Text>
+        <Text style={styles.price}>{formatRupees(product.price)}</Text>
         {count === 0 ? (
           <Pressable
             style={({ pressed }) => [

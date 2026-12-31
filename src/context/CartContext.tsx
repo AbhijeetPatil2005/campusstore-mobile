@@ -2,10 +2,18 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 
 import type { CartItem } from '@/types/cart';
 import type { Product } from '@/types/product';
-import { addItem, countOf, decrementItem } from '@/utils/cart';
+import {
+  addItem,
+  countOf,
+  decrementItem,
+  totalCount,
+  totalPrice,
+} from '@/utils/cart';
 
 type CartContextValue = {
   cartItems: CartItem[];
+  totalItems: number;
+  totalAmount: number;
   addToCart: (product: Product) => void;
   decrementQuantity: (productId: string) => void;
   getProductCount: (productId: string) => number;
@@ -29,7 +37,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   return (
     <CartContext.Provider
-      value={{ cartItems, addToCart, decrementQuantity, getProductCount }}
+      value={{
+        cartItems,
+        // Worked out from cartItems on each render, never stored separately.
+        totalItems: totalCount(cartItems),
+        totalAmount: totalPrice(cartItems),
+        addToCart,
+        decrementQuantity,
+        getProductCount,
+      }}
     >
       {children}
     </CartContext.Provider>
