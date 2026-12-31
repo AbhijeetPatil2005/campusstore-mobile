@@ -5,6 +5,7 @@ import {
   addItem,
   countOf,
   decrementItem,
+  removeItem,
   totalCount,
   totalPrice,
 } from '../src/utils/cart.ts';
@@ -78,4 +79,17 @@ test('totals stay exact for prices with paise', () => {
 test('an empty cart totals zero', () => {
   assert.equal(totalCount([]), 0);
   assert.equal(totalPrice([]), 0);
+});
+
+test('removing one row keeps the others', () => {
+  const cart = [
+    { product: product('1', 80), count: 2 },
+    { product: product('2', 25), count: 3 },
+  ];
+  assert.equal(totalCount(cart), 5);
+  assert.equal(totalPrice(cart), 235);
+
+  const rest = removeItem(cart, '1');
+  assert.deepEqual(rest.map((item) => item.product.id), ['2']);
+  assert.equal(totalPrice(rest), 75);
 });

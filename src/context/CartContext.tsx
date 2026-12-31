@@ -6,6 +6,7 @@ import {
   addItem,
   countOf,
   decrementItem,
+  removeItem,
   totalCount,
   totalPrice,
 } from '@/utils/cart';
@@ -16,6 +17,8 @@ type CartContextValue = {
   totalAmount: number;
   addToCart: (product: Product) => void;
   decrementQuantity: (productId: string) => void;
+  removeFromCart: (productId: string) => void;
+  clearCart: () => void;
   getProductCount: (productId: string) => number;
 };
 
@@ -33,6 +36,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCartItems((items) => decrementItem(items, productId));
   };
 
+  const removeFromCart = (productId: string) => {
+    setCartItems((items) => removeItem(items, productId));
+  };
+
+  const clearCart = () => setCartItems([]);
+
   const getProductCount = (productId: string) => countOf(cartItems, productId);
 
   return (
@@ -44,6 +53,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         totalAmount: totalPrice(cartItems),
         addToCart,
         decrementQuantity,
+        removeFromCart,
+        clearCart,
         getProductCount,
       }}
     >

@@ -21,7 +21,8 @@ Root Stack
 ├── (tabs)
 │   ├── Home      search preview, category grid
 │   └── Explore   store location and hours
-└── category/[id] opened from a category card on Home
+├── category/[id] opened from a category card on Home
+└── cart          opened from the cart bar on Home and category pages
 ```
 
 ## How data flows
@@ -46,11 +47,12 @@ src/
     _layout.tsx          root Stack
     (tabs)/              Home and Explore
     category/[id].tsx    product list for one category
+    cart.tsx             cart
   components/            cards, status message, tab bars
   constants/theme.ts     colours
   context/CartContext.tsx  shared cart
   types/                 Category, Product, CartItem
-  utils/                 row conversion, error text, cart updates
+  utils/                 row conversion, error text, cart updates, confirm dialog
 ```
 
 ## Database
@@ -80,6 +82,8 @@ Guests and signed-in users can read the catalogue but cannot change it. See [doc
 | Scenario | Expected |
 | --- | --- |
 | Add 2 notebooks (₹50) and 1 pen (₹30) | Bar shows 3 items and ₹130.00 on Home and category pages |
+| Cart with 2 × ₹80 and 3 × ₹25 | 2 rows, 5 items, ₹235.00. Removing the ₹80 row leaves ₹75.00 |
+| Clear cart, then Cancel or Clear | Cancel changes nothing, Clear shows the empty cart and hides the bar |
 | Start without `.env` | "Supabase is not configured", no crash |
 | Open each category | Only its products from the database, two per row |
 | Open Stationery or Study Gear (odd count) | Last card stays half width, count is correct |
@@ -120,3 +124,4 @@ Taken in Chrome at phone size, using a local Supabase.
 | `assignment-11` | Shared cart in React Context, ADD puts a product in the cart |
 | `assignment-12` | Quantity controls on product cards |
 | `assignment-13` | Floating cart summary with derived totals |
+| `assignment-14` | Cart screen with quantity, remove, clear and empty state |
