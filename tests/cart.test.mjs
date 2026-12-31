@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { addItem, countOf } from '../src/utils/cart.ts';
+import { addItem, countOf, decrementItem } from '../src/utils/cart.ts';
 
 const product = (id, price, name = `Product ${id}`) => ({
   id,
@@ -35,4 +35,17 @@ test('adding does not change the previous array or row', () => {
 
 test('a product that is not in the cart has count 0', () => {
   assert.equal(countOf([], '1'), 0);
+});
+
+test('decrement lowers the count, then removes the row at zero', () => {
+  let cart = addItem(addItem([], notebook), notebook);
+  cart = decrementItem(cart, '1');
+  assert.equal(countOf(cart, '1'), 1);
+  cart = decrementItem(cart, '1');
+  assert.deepEqual(cart, []);
+});
+
+test('decrementing an unknown id leaves the other rows alone', () => {
+  const cart = addItem([], notebook);
+  assert.deepEqual(decrementItem(cart, 'missing'), cart);
 });

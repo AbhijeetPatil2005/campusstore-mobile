@@ -15,6 +15,15 @@ export function addItem(items: CartItem[], product: Product): CartItem[] {
   );
 }
 
+// The row is removed when its last unit goes. An unknown id changes nothing.
+export function decrementItem(items: CartItem[], productId: string): CartItem[] {
+  return items
+    .map((item) =>
+      item.product.id === productId ? { ...item, count: item.count - 1 } : item,
+    )
+    .filter((item) => item.count > 0);
+}
+
 export function countOf(items: CartItem[], productId: string): number {
   return items.find((item) => item.product.id === productId)?.count ?? 0;
 }

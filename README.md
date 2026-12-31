@@ -86,7 +86,8 @@ Guests and signed-in users can read the catalogue but cannot change it. See [doc
 | Open Campus Merch | "Nothing here yet" |
 | Open `/category/999` or `/category/abc` | "Category not found" |
 | Go offline and open a category | "Products did not load" with a retry |
-| Tap ADD twice, change category, come back | One cart row with count 2, still there |
+| Tap ADD, plus, minus, minus | 1, 2, 1, then ADD again |
+| Add items, change category, come back | Counts are unchanged |
 
 ## Known limits
 
@@ -116,3 +117,4 @@ Taken in Chrome at phone size, using a local Supabase.
 | `assignment-9` | Home loads categories from Supabase with loading, error and empty states |
 | `assignment-10` | Category products from Supabase, local data removed |
 | `assignment-11` | Shared cart in React Context, ADD puts a product in the cart |
+| `assignment-12` | Quantity controls on product cards |
