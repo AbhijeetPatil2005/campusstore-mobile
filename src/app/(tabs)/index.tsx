@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
   Pressable,
@@ -12,14 +13,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import CategoryCard from '@/components/CategoryCard';
 import { Colors } from '@/constants/theme';
 import { categories, type Category } from '@/data/categories';
-import { showAlert } from '@/utils/show-alert';
 
 export default function HomeScreen() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
 
   const handleCategoryPress = (category: Category) => {
-    showAlert(category.name, `You picked ${category.name}.`);
+    router.push({
+      pathname: '/category/[id]',
+      params: { id: category.id },
+    });
   };
 
   return (
