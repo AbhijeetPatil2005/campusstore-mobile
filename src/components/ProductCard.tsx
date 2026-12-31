@@ -52,7 +52,6 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.border,
   },
   name: {
-    minHeight: 40,
     marginTop: 10,
     fontSize: 15,
     lineHeight: 20,
