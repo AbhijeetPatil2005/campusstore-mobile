@@ -1,24 +1,35 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import ProductCard from '@/components/ProductCard';
 import { Colors } from '@/constants/theme';
 import { categories } from '@/data/categories';
+import { products, type Product } from '@/data/products';
+import { showAlert } from '@/utils/show-alert';
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const category = categories.find((item) => item.id === id);
+  const categoryProducts = products.filter(
+    (product) => product.categoryId === id,
+  );
+
+  const handleAdd = (product: Product) => {
+    showAlert(product.name, 'The cart is coming soon.');
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={['bottom', 'left', 'right']}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
       {category ? (
-        <View style={styles.message}>
-          <Image source={{ uri: category.image }} style={styles.image} />
-          <Text style={styles.heading}>{category.name}</Text>
-          <Text style={styles.description}>Products coming next</Text>
-        </View>
+        <ScrollView contentContainerStyle={styles.list}>
+          <Text style={styles.title}>{category.name}</Text>
+          {categoryProducts.map((product) => (
+            <ProductCard key={product.id} product={product} onAdd={handleAdd} />
+          ))}
+        </ScrollView>
       ) : (
         <View style={styles.message}>
           <Text style={styles.heading}>Category not found</Text>
@@ -37,18 +48,20 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.page,
   },
+  list: {
+    padding: 16,
+    gap: 12,
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: Colors.ink,
+  },
   message: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
-  },
-  image: {
-    width: 160,
-    height: 160,
-    borderRadius: 12,
-    marginBottom: 16,
-    backgroundColor: Colors.border,
   },
   heading: {
     fontSize: 22,
