@@ -22,7 +22,8 @@ Root Stack
 │   ├── Home      search preview, category grid
 │   └── Explore   store location and hours
 ├── category/[id] opened from a category card on Home
-└── cart          opened from the cart bar on Home and category pages
+├── cart          opened from the cart bar on Home and category pages
+└── signup        create account or sign in, opened from Account on Home
 ```
 
 ## How data flows
@@ -48,11 +49,12 @@ src/
     (tabs)/              Home and Explore
     category/[id].tsx    product list for one category
     cart.tsx             cart
+    signup.tsx           create account and sign-in form
   components/            cards, status message, tab bars
   constants/theme.ts     colours
   context/CartContext.tsx  shared cart
   types/                 Category, Product, CartItem
-  utils/                 row conversion, error text, cart updates, confirm dialog
+  utils/                 row conversion, error text, cart updates, form checks, confirm dialog
 ```
 
 ## Database
@@ -84,6 +86,8 @@ Guests and signed-in users can read the catalogue but cannot change it. See [doc
 | Add 2 notebooks (₹50) and 1 pen (₹30) | Bar shows 3 items and ₹130.00 on Home and category pages |
 | Cart with 2 × ₹80 and 3 × ₹25 | 2 rows, 5 items, ₹235.00. Removing the ₹80 row leaves ₹75.00 |
 | Clear cart, then Cancel or Clear | Cancel changes nothing, Clear shows the empty cart and hides the bar |
+| Submit the account form blank, with a bad email, a short password or a mismatch | A message names the problem and nothing is sent |
+| Switch between create account and sign in | Passwords and errors are cleared |
 | Start without `.env` | "Supabase is not configured", no crash |
 | Open each category | Only its products from the database, two per row |
 | Open Stationery or Study Gear (odd count) | Last card stays half width, count is correct |
@@ -133,3 +137,4 @@ Taken in Chrome at phone size, using a local Supabase.
 | `assignment-13` | Floating cart summary with derived totals |
 | `assignment-14` | Cart screen with quantity, remove, clear and empty state |
 | `assignment-15` | Cart prices follow the live catalogue, regression results |
+| `assignment-16` | Account form with create and sign-in modes and validation |
