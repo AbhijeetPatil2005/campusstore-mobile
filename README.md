@@ -12,6 +12,8 @@ npx expo start
 
 `EXPO_PUBLIC_SUPABASE_URL` is your project URL and `EXPO_PUBLIC_SUPABASE_KEY` is your publishable key, both from the Supabase dashboard under Connect. Restart Expo after editing `.env`. Set up the tables first, see [Database](#database).
 
+To sign up without a confirmation email, turn off **Confirm email** under Authentication → Sign In / Providers. Do this on a development project only.
+
 Open it on a phone or emulator, or press `w` for the browser. Type check with `npm run typecheck`, run the unit tests with `npm test`.
 
 ## Navigation
@@ -23,7 +25,8 @@ Root Stack
 │   └── Explore   store location and hours
 ├── category/[id] opened from a category card on Home
 ├── cart          opened from the cart bar on Home and category pages
-└── signup        create account or sign in, opened from Account on Home
+├── signup        create account or sign in, opened from Account on Home
+└── profile       opened after a successful sign-in
 ```
 
 ## How data flows
@@ -88,6 +91,10 @@ Guests and signed-in users can read the catalogue but cannot change it. See [doc
 | Clear cart, then Cancel or Clear | Cancel changes nothing, Clear shows the empty cart and hides the bar |
 | Submit the account form blank, with a bad email, a short password or a mismatch | A message names the problem and nothing is sent |
 | Switch between create account and sign in | Passwords and errors are cleared |
+| Create an account, or sign in with the right password | Profile opens |
+| Wrong password, or offline | Error on the form, no navigation |
+| Tap Create account several times quickly | One request |
+| Sign up on a project that requires email confirmation | Message about the confirmation link, profile stays closed |
 | Start without `.env` | "Supabase is not configured", no crash |
 | Open each category | Only its products from the database, two per row |
 | Open Stationery or Study Gear (odd count) | Last card stays half width, count is correct |
@@ -138,3 +145,4 @@ Taken in Chrome at phone size, using a local Supabase.
 | `assignment-14` | Cart screen with quantity, remove, clear and empty state |
 | `assignment-15` | Cart prices follow the live catalogue, regression results |
 | `assignment-16` | Account form with create and sign-in modes and validation |
+| `assignment-17` | Sign-up and sign-in with Supabase Auth |

@@ -1,7 +1,8 @@
 import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
@@ -12,7 +13,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import FormField from '@/components/FormField';
 import { Colors } from '@/constants/theme';
+import { AUTH_OFFLINE_MESSAGE, authErrorMessage } from '@/utils/auth-errors';
 import { validateAuthForm, type AuthMode } from '@/utils/auth-form';
+import { MISSING_CONFIG_MESSAGE, supabase } from '../../utils/supabase';
 
 export default function SignupScreen() {
   const router = useRouter();
@@ -24,6 +27,10 @@ export default function SignupScreen() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  // A ref changes at once. State changes only after a render, which a fast
+  // second tap could beat.
+  const requestPending = useRef(false);
 
   const isSignup = mode === 'signup';
 
@@ -43,7 +50,8 @@ export default function SignupScreen() {
     setNotice('');
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    if (requestPending.current) return;
     setNotice('');
 
     const problem = validateAuthForm(mode, {
@@ -55,7 +63,47 @@ export default function SignupScreen() {
     setError(problem ?? '');
     if (problem) return;
 
-    setNotice('The form is complete. Accounts are not connected yet.');
+    if (!supabase) {
+      setError(MISSING_CONFIG_MESSAGE);
+      return;
+    }
+
+    requestPending.current = true;
+    setSubmitting(true);
+
+    try {
+      const credentials = { email: email.trim(), password };
+      const { data, error: authError } = isSignup
+        ? await supabase.auth.signUp({
+            ...credentials,
+            options: { data: { full_name: name.trim() } },
+          })
+        : await supabase.auth.signInWithPassword(credentials);
+
+      if (authError) {
+        setError(authErrorMessage(authError));
+        return;
+      }
+
+      setPassword('');
+      setConfirmPassword('');
+
+      // A user without a session is not signed in. This happens when the
+      // project asks people to confirm their email.
+      if (!data.session) {
+        setNotice(
+          'Almost done. If this email is new, open the confirmation link we sent, then sign in.',
+        );
+        return;
+      }
+
+      router.replace('/profile');
+    } catch {
+      setError(AUTH_OFFLINE_MESSAGE);
+    } finally {
+      requestPending.current = false;
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -92,6 +140,7 @@ export default function SignupScreen() {
               onChangeText={setName}
               autoCapitalize="words"
               autoComplete="name"
+              editable={!submitting}
             />
           )}
           <FormField
@@ -103,6 +152,7 @@ export default function SignupScreen() {
             autoCapitalize="none"
             autoComplete="email"
             autoCorrect={false}
+            editable={!submitting}
           />
           <FormField
             label="Password"
@@ -113,6 +163,7 @@ export default function SignupScreen() {
             autoCapitalize="none"
             autoComplete={isSignup ? 'new-password' : 'current-password'}
             autoCorrect={false}
+            editable={!submitting}
           />
           {isSignup && (
             <FormField
@@ -123,6 +174,7 @@ export default function SignupScreen() {
               autoCapitalize="none"
               autoComplete="new-password"
               autoCorrect={false}
+              editable={!submitting}
             />
           )}
 
@@ -138,18 +190,29 @@ export default function SignupScreen() {
           )}
 
           <Pressable
-            style={({ pressed }) => [styles.submit, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.submit,
+              (pressed || submitting) && styles.pressed,
+            ]}
             onPress={handleSubmit}
+            disabled={submitting}
             accessibilityRole="button"
+            accessibilityState={{ disabled: submitting, busy: submitting }}
           >
+            {submitting && <ActivityIndicator color={Colors.onDark} />}
             <Text style={styles.submitText}>
-              {isSignup ? 'Create account' : 'Sign in'}
+              {submitting
+                ? 'Please wait...'
+                : isSignup
+                  ? 'Create account'
+                  : 'Sign in'}
             </Text>
           </Pressable>
 
           <Pressable
             style={styles.switch}
             onPress={switchMode}
+            disabled={submitting}
             accessibilityRole="button"
           >
             <Text style={styles.linkText}>
@@ -210,6 +273,8 @@ const styles = StyleSheet.create({
     color: Colors.action,
   },
   submit: {
+    flexDirection: 'row',
+    gap: 10,
     minHeight: 50,
     alignItems: 'center',
     justifyContent: 'center',
