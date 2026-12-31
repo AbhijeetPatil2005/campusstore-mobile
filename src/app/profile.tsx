@@ -1,6 +1,6 @@
 import { isAuthRetryableFetchError, type User } from '@supabase/supabase-js';
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -18,64 +18,63 @@ type ProfileState =
 export default function ProfileScreen() {
   const router = useRouter();
   const [profile, setProfile] = useState<ProfileState>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState('');
+  const latestCheck = useRef(0);
 
-  const checkSession = useCallback(() => {
-    let active = true;
+  const checkSession = useCallback(async () => {
+    // A newer check, or leaving the screen, makes this one out of date.
+    const thisCheck = ++latestCheck.current;
+    const outdated = () => thisCheck !== latestCheck.current;
 
-    async function loadProfile() {
-      setProfile({ status: 'loading' });
-      setSignOutError('');
+    setProfile({ status: 'loading' });
+    setSignOutError('');
 
-      if (!supabase) {
-        setProfile({ status: 'no-config' });
-        return;
-      }
+    if (!supabase) {
+      setProfile({ status: 'no-config' });
+      return;
+    }
 
-      const sessionResult = await supabase.auth.getSession();
-      if (!active) return;
+    try {
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      if (outdated()) return;
 
-      if (!sessionResult.error && !sessionResult.data.session) {
+      if (!sessionError && !data.session) {
         router.replace('/signup');
         return;
       }
 
       // getSession reads what this device stored. getUser asks the server.
-      const userResult = sessionResult.error
-        ? sessionResult
-        : await supabase.auth.getUser();
-      if (!active) return;
+      const userResult = sessionError ? null : await supabase.auth.getUser();
+      if (outdated()) return;
 
-      if (userResult.error) {
-        if (isAuthRetryableFetchError(userResult.error)) {
-          setProfile({ status: 'offline' });
-          return;
-        }
-        // The server refused this session, so remove it from the device.
-        await supabase.auth.signOut({ scope: 'local' });
-        if (active) setProfile({ status: 'session-ended' });
+      if (userResult?.data.user) {
+        setProfile({ status: 'ready', user: userResult.data.user });
         return;
       }
 
-      if ('user' in userResult.data && userResult.data.user) {
-        setProfile({ status: 'ready', user: userResult.data.user });
+      if (isAuthRetryableFetchError(sessionError ?? userResult?.error)) {
+        setProfile({ status: 'offline' });
+        return;
       }
+
+      // The server refused this session, so remove it from the device.
+      await supabase.auth.signOut({ scope: 'local' });
+      if (!outdated()) setProfile({ status: 'session-ended' });
+    } catch {
+      if (!outdated()) setProfile({ status: 'offline' });
     }
-
-    loadProfile().catch(() => {
-      if (active) setProfile({ status: 'offline' });
-    });
-
-    return () => {
-      active = false;
-    };
-    // attempt is listed so that Try again runs the check once more.
-  }, [attempt, router]);
+  }, [router]);
 
   // Runs every time this screen is shown, including after Back.
-  useFocusEffect(checkSession);
+  useFocusEffect(
+    useCallback(() => {
+      void checkSession();
+      return () => {
+        latestCheck.current += 1;
+      };
+    }, [checkSession]),
+  );
 
   const handleSignOut = async () => {
     if (!supabase || signingOut) return;
@@ -115,7 +114,7 @@ export default function ProfileScreen() {
           title="Your profile did not load"
           text={AUTH_OFFLINE_MESSAGE}
           actionLabel="Try again"
-          onAction={() => setAttempt((current) => current + 1)}
+          onAction={() => void checkSession()}
         />
       )}
       {profile.status === 'session-ended' && (

@@ -1,0 +1,6 @@
+Local Supabase, HTTP status per request. Tokens are not printed.
+
+guest: read categories 200, read products 200, insert 401, update 401, delete 401
+signed-in: read categories 200, read products 200, insert 403, update 403, delete 403
+
+product 1 afterwards: [{"name":"Spiral Sketchbook","price":120.00}]

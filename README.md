@@ -1,141 +1,133 @@
 # CampusStore
 
-A mobile store for campus essentials: stationery, snacks, study gear, bottles and hostel room items. Built with Expo SDK 58, React Native, TypeScript and Expo Router.
+A mobile store for campus essentials: stationery, snacks, study gear, bottles and hostel room items. Anyone can browse and fill a cart. Signing in adds a profile.
 
-## Run it
+Built with Expo SDK 58, React Native, TypeScript, Expo Router and Supabase. There is no checkout and no payment.
 
-```bash
-npm install
-cp .env.example .env   # then fill in both values
-npx expo start
-```
+## Set up
 
-`EXPO_PUBLIC_SUPABASE_URL` is your project URL and `EXPO_PUBLIC_SUPABASE_KEY` is your publishable key, both from the Supabase dashboard under Connect. Restart Expo after editing `.env`. Set up the tables first, see [Database](#database).
+You need Node.js 22.13 or newer and your own Supabase project.
 
-To sign up without a confirmation email, turn off **Confirm email** under Authentication → Sign In / Providers. Do this on a development project only.
+1. Install the packages:
 
-Open it on a phone or emulator, or press `w` for the browser. Type check with `npm run typecheck`, run the unit tests with `npm test`.
+   ```bash
+   npm install
+   ```
 
-## Navigation
+2. In the Supabase SQL Editor of a new project, run these files in order:
+
+   1. `database/schema.sql`, once
+   2. `database/seed.sql`, which adds 6 categories and 18 products
+   3. `database/permissions.sql`, which makes both tables read-only for the app
+
+3. Copy `.env.example` to `.env` and fill in both values. They are in the Supabase dashboard under Connect.
+
+   | Variable | Value |
+   | --- | --- |
+   | `EXPO_PUBLIC_SUPABASE_URL` | Project URL |
+   | `EXPO_PUBLIC_SUPABASE_KEY` | Publishable key. Never use the secret key |
+
+4. To sign up without a confirmation email, turn off **Confirm email** under Authentication → Sign In / Providers. Do this on a development project only.
+
+5. Start the app and open it on a phone or emulator, or press `w` for the browser. Restart after any change to `.env`.
+
+   ```bash
+   npx expo start
+   ```
+
+| Command | Purpose |
+| --- | --- |
+| `npm run typecheck` | TypeScript check |
+| `npm test` | Unit tests for the cart, form checks and profile text |
+| `npm run lint` | ESLint |
+
+## Screens
 
 ```text
 Root Stack
 ├── (tabs)
-│   ├── Home      search preview, category grid
+│   ├── Home      search preview, live categories, cart bar
 │   └── Explore   store location and hours
-├── category/[id] opened from a category card on Home
-├── cart          opened from the cart bar on Home and category pages
-├── profile       opened from Account on Home, sends guests to signup
+├── category/[id] products in one category, cart bar
+├── cart          quantities, totals, remove, clear
+├── profile       signed-in user, sends guests to signup
 └── signup        create account or sign in
 ```
 
-## How data flows
+The search box shows a preview of the text. It does not filter products.
+
+## How it works
 
 ```text
 Screen → Supabase SDK → HTTPS Data API → grants and row policies → PostgreSQL
+Screen → useCart() → CartProvider (memory only)
+Screen → Supabase Auth → session in device storage
 ```
 
-Home loads all categories. A category page takes `id` from the route and runs two requests at once with `Promise.all`: the category itself (`maybeSingle`) and its products (`eq('category_id', id)`). Database ids are numbers and are converted to strings, because route params are strings.
-
-Each screen separates four outcomes: loading, request failed (with a retry), nothing found, and an empty list. If a page closes or its id changes before a response arrives, that response is ignored.
-
-## Folders
-
-```text
-database/                SQL: schema, seed, permissions, queries, constraint checks
-docs/                    screenshots, security notes, test output
-postman/                 Data API collection
-utils/supabase.ts        Supabase client
-src/
-  app/
-    _layout.tsx          root Stack
-    (tabs)/              Home and Explore
-    category/[id].tsx    product list for one category
-    cart.tsx             cart
-    profile.tsx          signed-in user, checked with the server
-    signup.tsx           create account and sign-in form
-  components/            cards, status message, tab bars
-  constants/theme.ts     colours
-  context/CartContext.tsx  shared cart
-  hooks/                 token refresh while the app is open
-  types/                 Category, Product, CartItem
-  utils/                 row conversion, error text, cart updates, form checks, profile text, confirm dialog
-```
+- **Catalogue.** Home loads all categories. A category page loads the category and its products together, filtered on the server. Loading, failed, not found and empty are separate states, and late responses are ignored.
+- **Cart.** One array in React Context above all routes. Totals are calculated from it. See [docs/cart.md](docs/cart.md).
+- **Accounts.** The profile is shown only after the server confirms the session. See [docs/auth.md](docs/auth.md).
+- **Security.** Guests and signed-in users can read the catalogue and cannot change it. See [docs/data-api-security.md](docs/data-api-security.md).
 
 ## Database
-
-The backend is a Supabase project. `database/schema.sql` creates two tables:
 
 ```text
 category (1) ────< (many) products
   id  ◄──────────────  category_id
 ```
 
-One category holds many products and each product belongs to exactly one category. The foreign key rejects products with an unknown category and blocks deleting a category that still has products. Prices are `numeric(10,2)` and cannot be negative. Row Level Security is on for both tables.
-
-Set it up in the Supabase SQL Editor on a new project, in this order:
-
-1. `database/schema.sql`, once
-2. `database/seed.sql`, which adds 6 categories and 18 products and skips rows that already exist
-3. `database/permissions.sql`, which makes both tables read-only for the app
-4. `database/constraints_test.sql`, optional. It checks the rules and rolls back its own data, but it uses up some generated IDs, so run it after the seed.
-
-`database/queries.sql` holds the stock-listing queries. Their output is in `docs/test-evidence/a07-queries.txt`. Campus Merch has no products on purpose, and Stationery (5) and Study Gear (3) have odd counts. Two products use temporary placeholder images: Yellow Highlighter and Extension Board.
-
-Guests and signed-in users can read the catalogue but cannot change it. See [docs/data-api-security.md](docs/data-api-security.md).
-
-## Test scenarios
-
-| Scenario | Expected |
+| Table | Columns |
 | --- | --- |
-| Add 2 notebooks (₹50) and 1 pen (₹30) | Bar shows 3 items and ₹130.00 on Home and category pages |
-| Cart with 2 × ₹80 and 3 × ₹25 | 2 rows, 5 items, ₹235.00. Removing the ₹80 row leaves ₹75.00 |
-| Clear cart, then Cancel or Clear | Cancel changes nothing, Clear shows the empty cart and hides the bar |
-| Submit the account form blank, with a bad email, a short password or a mismatch | A message names the problem and nothing is sent |
-| Switch between create account and sign in | Passwords and errors are cleared |
-| Create an account, or sign in with the right password | Profile opens |
-| Wrong password, or offline | Error on the form, no navigation |
-| Tap Create account several times quickly | One request |
-| Sign up on a project that requires email confirmation | Message about the confirmation link, profile stays closed |
-| Tap Account as a guest | Create account form opens, no profile content appears |
-| Open the profile when signed in | That account's name, email, initials and join date |
-| Open the profile offline | "Your profile did not load" with a retry |
-| Open the profile after the account was deleted | "Your session has ended", no old details |
-| Restart the app while signed in | Still signed in, cart is empty |
-| Sign out, then press Back or open `/profile` | Create account form, old details never appear, cart is empty |
-| Sign out offline | "You are still signed in" |
-| Sign in with a second account | Only that account's details |
-| Start without `.env` | "Supabase is not configured", no crash |
-| Open each category | Only its products from the database, two per row |
-| Open Stationery or Study Gear (odd count) | Last card stays half width, count is correct |
-| Add a product or change a price in Supabase, reopen the category | Change is visible without a code edit |
-| Open Campus Merch | "Nothing here yet" |
-| Open `/category/999` or `/category/abc` | "Category not found" |
-| Go offline and open a category | "Products did not load" with a retry |
-| Tap ADD, plus, minus, minus | 1, 2, 1, then ADD again |
-| Add items, change category, come back | Counts are unchanged |
+| `category` | `id`, `name` (unique), `image`, `created_at` |
+| `products` | `id`, `category_id`, `name`, `quantity` (pack size), `price`, `image`, `is_available`, `created_at` |
 
-See [docs/auth.md](docs/auth.md) for sign-in and sessions.
+One category holds many products and each product belongs to exactly one. The foreign key rejects unknown categories and blocks deleting a category that still has products. Prices cannot be negative. Row Level Security is on for both tables.
 
-See [docs/cart.md](docs/cart.md) for how the cart works and [the A15 results](docs/test-evidence/a15-regression.md) for what was tested.
+`database/queries.sql` has the stock-listing queries. `database/constraints_test.sql` checks the rules and rolls back its own data, but it uses up some generated IDs, so run it after the seed.
+
+Campus Merch has no products on purpose, to show the empty state.
+
+## Folders
+
+```text
+database/        SQL files
+docs/            cart, auth and security notes, screenshots, test output
+postman/         Data API collection
+tests/           unit tests
+utils/supabase.ts
+src/
+  app/           screens
+  components/    cards, cart bar, form field, status message, tab bars
+  context/       shared cart
+  hooks/         token refresh while the app is open
+  types/         Category, Product, CartItem
+  utils/         plain functions used by the screens
+```
+
+## Testing
+
+Results are in [docs/test-evidence](docs/test-evidence). The [final test matrix](docs/test-evidence/a20-test-matrix.md) covers the full flow, failures and account switching. Tests ran in Chrome at phone size against a local Supabase.
 
 ## Known limits
 
+- Not yet run on a physical phone or emulator. The Android bundle builds, but native tabs, the keyboard and safe areas still need a check on a device.
 - The cart is in memory only and resets when the app restarts.
-- Product photos are hosted on Unsplash and placehold.co. If a host is down or an address changes, the card shows a plain grey box and the rest still works.
+- A price change reaches the cart when that product's category is opened again. A product withdrawn from sale stays in the cart until removed.
+- Photos are hosted on Unsplash and placehold.co. If one fails to load, the card shows a grey box. Yellow Highlighter and Extension Board use temporary placeholders.
 - When offline, the SDK retries for about 7 seconds before the error appears.
+- Sessions are kept in unencrypted app storage, which is fine for this course but not for a real store.
 
 ## Screenshots
 
-Taken in Chrome at phone size, using a local Supabase.
-
-| Home | Category | Odd count, small phone | Empty category | Unknown ID | Offline |
-| --- | --- | --- | --- | --- | --- |
-| ![Home](docs/screenshots/home.png) | ![Category](docs/screenshots/category.png) | ![Odd](docs/screenshots/category-odd-count.png) | ![Empty](docs/screenshots/category-empty.png) | ![Unknown](docs/screenshots/category-not-found.png) | ![Offline](docs/screenshots/category-offline.png) |
-
-| Quantity controls | Cart summary | Cart | Empty cart |
+| Home | Category | Cart | Profile |
 | --- | --- | --- | --- |
-| ![Controls](docs/screenshots/quantity-controls.png) | ![Summary](docs/screenshots/home-with-cart.png) | ![Cart](docs/screenshots/cart.png) | ![Empty cart](docs/screenshots/cart-empty.png) |
+| ![Home](docs/screenshots/home-with-cart.png) | ![Category](docs/screenshots/quantity-controls.png) | ![Cart](docs/screenshots/cart.png) | ![Profile](docs/screenshots/profile.png) |
+
+| Empty category | Offline | Form error | Failed sign-out |
+| --- | --- | --- | --- |
+| ![Empty category](docs/screenshots/category-empty.png) | ![Offline](docs/screenshots/category-offline.png) | ![Form error](docs/screenshots/signup-error.png) | ![Failed sign-out](docs/screenshots/sign-out-failed.png) |
+
+More states are in [docs/screenshots](docs/screenshots).
 
 ## Milestones
 
@@ -160,3 +152,4 @@ Taken in Chrome at phone size, using a local Supabase.
 | `assignment-17` | Sign-up and sign-in with Supabase Auth |
 | `assignment-18` | Profile page behind a session check |
 | `assignment-19` | Session kept after restart, sign-out, cart cleared between accounts |
+| `assignment-20` | Role checks, lint, full test matrix and setup guide |
