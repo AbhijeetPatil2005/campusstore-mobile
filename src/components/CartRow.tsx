@@ -40,7 +40,9 @@ export default function CartRow({
             onDecrease={onDecrease}
             onIncrease={onIncrease}
           />
-          <Text style={styles.lineTotal}>{formatRupees(totalPrice([item]))}</Text>
+          <Text style={styles.lineTotal}>
+            {formatRupees(totalPrice([item]))}
+          </Text>
         </View>
 
         <Pressable

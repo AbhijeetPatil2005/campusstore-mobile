@@ -1,12 +1,12 @@
 import { isAuthRetryableFetchError, type User } from '@supabase/supabase-js';
-import { Stack, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { Stack, useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import StatusMessage from '@/components/StatusMessage';
 import { Colors } from '@/constants/theme';
-import { AUTH_OFFLINE_MESSAGE } from '@/utils/auth-errors';
+import { AUTH_OFFLINE_MESSAGE, authErrorMessage } from '@/utils/auth-errors';
 import { displayName, initials, memberSince } from '@/utils/profile';
 import { MISSING_CONFIG_MESSAGE, supabase } from '../../utils/supabase';
 
@@ -19,12 +19,15 @@ export default function ProfileScreen() {
   const router = useRouter();
   const [profile, setProfile] = useState<ProfileState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState('');
 
-  useEffect(() => {
+  const checkSession = useCallback(() => {
     let active = true;
 
     async function loadProfile() {
       setProfile({ status: 'loading' });
+      setSignOutError('');
 
       if (!supabase) {
         setProfile({ status: 'no-config' });
@@ -68,7 +71,31 @@ export default function ProfileScreen() {
     return () => {
       active = false;
     };
+    // attempt is listed so that Try again runs the check once more.
   }, [attempt, router]);
+
+  // Runs every time this screen is shown, including after Back.
+  useFocusEffect(checkSession);
+
+  const handleSignOut = async () => {
+    if (!supabase || signingOut) return;
+    setSigningOut(true);
+    setSignOutError('');
+
+    try {
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      if (error) {
+        setSignOutError(`You are still signed in. ${authErrorMessage(error)}`);
+        return;
+      }
+      setProfile({ status: 'loading' });
+      router.replace('/signup');
+    } catch {
+      setSignOutError(`You are still signed in. ${AUTH_OFFLINE_MESSAGE}`);
+    } finally {
+      setSigningOut(false);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={['bottom', 'left', 'right']}>
@@ -105,6 +132,9 @@ export default function ProfileScreen() {
         <ProfileDetails
           user={profile.user}
           onGoHome={() => router.dismissTo('/')}
+          onSignOut={handleSignOut}
+          signingOut={signingOut}
+          signOutError={signOutError}
         />
       )}
     </SafeAreaView>
@@ -114,9 +144,18 @@ export default function ProfileScreen() {
 type ProfileDetailsProps = {
   user: User;
   onGoHome: () => void;
+  onSignOut: () => void;
+  signingOut: boolean;
+  signOutError: string;
 };
 
-function ProfileDetails({ user, onGoHome }: ProfileDetailsProps) {
+function ProfileDetails({
+  user,
+  onGoHome,
+  onSignOut,
+  signingOut,
+  signOutError,
+}: ProfileDetailsProps) {
   const name = displayName(user);
 
   return (
@@ -141,6 +180,26 @@ function ProfileDetails({ user, onGoHome }: ProfileDetailsProps) {
         accessibilityRole="button"
       >
         <Text style={styles.buttonText}>Back to the store</Text>
+      </Pressable>
+
+      {!!signOutError && (
+        <Text style={styles.error} accessibilityRole="alert">
+          {signOutError}
+        </Text>
+      )}
+      <Pressable
+        style={({ pressed }) => [
+          styles.signOut,
+          (pressed || signingOut) && styles.pressed,
+        ]}
+        onPress={onSignOut}
+        disabled={signingOut}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: signingOut, busy: signingOut }}
+      >
+        <Text style={styles.signOutText}>
+          {signingOut ? 'Signing out...' : 'Sign out'}
+        </Text>
       </Pressable>
     </ScrollView>
   );
@@ -202,6 +261,24 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 10,
     backgroundColor: Colors.action,
+  },
+  signOut: {
+    minHeight: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: Colors.danger,
+    borderRadius: 10,
+  },
+  signOutText: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: Colors.danger,
+  },
+  error: {
+    fontSize: 15,
+    lineHeight: 21,
+    color: Colors.danger,
   },
   pressed: {
     opacity: 0.7,

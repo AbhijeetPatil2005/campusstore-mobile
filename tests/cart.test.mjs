@@ -29,8 +29,14 @@ test('adding the same product twice keeps one row with count 2', () => {
 });
 
 test('same name with a different id is a separate row', () => {
-  const cart = addItem(addItem([], notebook), product('2', 60, 'Ruled Notebook'));
-  assert.deepEqual(cart.map((item) => item.count), [1, 1]);
+  const cart = addItem(
+    addItem([], notebook),
+    product('2', 60, 'Ruled Notebook'),
+  );
+  assert.deepEqual(
+    cart.map((item) => item.count),
+    [1, 1],
+  );
 });
 
 test('adding does not change the previous array or row', () => {
@@ -91,7 +97,10 @@ test('removing one row keeps the others', () => {
   assert.equal(totalPrice(cart), 235);
 
   const rest = removeItem(cart, '1');
-  assert.deepEqual(rest.map((item) => item.product.id), ['2']);
+  assert.deepEqual(
+    rest.map((item) => item.product.id),
+    ['2'],
+  );
   assert.equal(totalPrice(rest), 75);
 });
 

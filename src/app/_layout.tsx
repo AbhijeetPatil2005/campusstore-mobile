@@ -3,8 +3,11 @@ import { StatusBar } from 'expo-status-bar';
 
 import { Colors } from '@/constants/theme';
 import { CartProvider } from '@/context/CartContext';
+import { useTokenRefresh } from '@/hooks/use-token-refresh';
 
 export default function RootLayout() {
+  useTokenRefresh();
+
   return (
     <CartProvider>
       <StatusBar style="light" />

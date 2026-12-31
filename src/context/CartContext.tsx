@@ -2,6 +2,8 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -17,6 +19,7 @@ import {
   totalCount,
   totalPrice,
 } from '@/utils/cart';
+import { supabase } from '../../utils/supabase';
 
 type CartContextValue = {
   cartItems: CartItem[];
@@ -34,6 +37,24 @@ const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+
+  const lastUserId = useRef<string | null>(null);
+
+  // Empties the cart when a user signs out or another account takes over, so the
+  // next person never sees it. A guest who signs in keeps their cart.
+  useEffect(() => {
+    if (!supabase) return;
+
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      const userId = session?.user.id ?? null;
+      if (lastUserId.current && lastUserId.current !== userId) {
+        setCartItems([]);
+      }
+      lastUserId.current = userId;
+    });
+
+    return () => data.subscription.unsubscribe();
+  }, []);
 
   // The updater form reads the latest cart, so quick taps are all counted.
   const addToCart = (product: Product) => {

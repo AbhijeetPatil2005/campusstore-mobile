@@ -57,6 +57,7 @@ src/
   components/            cards, status message, tab bars
   constants/theme.ts     colours
   context/CartContext.tsx  shared cart
+  hooks/                 token refresh while the app is open
   types/                 Category, Product, CartItem
   utils/                 row conversion, error text, cart updates, form checks, profile text, confirm dialog
 ```
@@ -100,6 +101,10 @@ Guests and signed-in users can read the catalogue but cannot change it. See [doc
 | Open the profile when signed in | That account's name, email, initials and join date |
 | Open the profile offline | "Your profile did not load" with a retry |
 | Open the profile after the account was deleted | "Your session has ended", no old details |
+| Restart the app while signed in | Still signed in, cart is empty |
+| Sign out, then press Back or open `/profile` | Create account form, old details never appear, cart is empty |
+| Sign out offline | "You are still signed in" |
+| Sign in with a second account | Only that account's details |
 | Start without `.env` | "Supabase is not configured", no crash |
 | Open each category | Only its products from the database, two per row |
 | Open Stationery or Study Gear (odd count) | Last card stays half width, count is correct |
@@ -109,6 +114,8 @@ Guests and signed-in users can read the catalogue but cannot change it. See [doc
 | Go offline and open a category | "Products did not load" with a retry |
 | Tap ADD, plus, minus, minus | 1, 2, 1, then ADD again |
 | Add items, change category, come back | Counts are unchanged |
+
+See [docs/auth.md](docs/auth.md) for sign-in and sessions.
 
 See [docs/cart.md](docs/cart.md) for how the cart works and [the A15 results](docs/test-evidence/a15-regression.md) for what was tested.
 
@@ -152,3 +159,4 @@ Taken in Chrome at phone size, using a local Supabase.
 | `assignment-16` | Account form with create and sign-in modes and validation |
 | `assignment-17` | Sign-up and sign-in with Supabase Auth |
 | `assignment-18` | Profile page behind a session check |
+| `assignment-19` | Session kept after restart, sign-out, cart cleared between accounts |

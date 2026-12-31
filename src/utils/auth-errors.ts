@@ -1,4 +1,7 @@
-import { isAuthRetryableFetchError, type AuthError } from '@supabase/supabase-js';
+import {
+  isAuthRetryableFetchError,
+  type AuthError,
+} from '@supabase/supabase-js';
 
 export const AUTH_OFFLINE_MESSAGE =
   'Could not reach the account service. Check your connection and try again.';

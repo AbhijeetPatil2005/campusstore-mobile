@@ -9,7 +9,8 @@ const valid = {
   password: 'longenough',
   confirmPassword: 'longenough',
 };
-const signup = (changes) => validateAuthForm('signup', { ...valid, ...changes });
+const signup = (changes) =>
+  validateAuthForm('signup', { ...valid, ...changes });
 const signin = (changes) =>
   validateAuthForm('signin', {
     ...valid,
@@ -31,7 +32,13 @@ test('blank and space-only required fields are rejected', () => {
 });
 
 test('malformed emails are rejected in both modes', () => {
-  for (const email of ['student', 'student@', '@example.com', 'a b@example.com', 'a@b']) {
+  for (const email of [
+    'student',
+    'student@',
+    '@example.com',
+    'a b@example.com',
+    'a@b',
+  ]) {
     assert.match(signup({ email }), /valid email/);
     assert.match(signin({ email }), /valid email/);
   }
@@ -42,8 +49,14 @@ test('spaces around an email are ignored', () => {
 });
 
 test('signup needs 8 characters, sign-in does not enforce length', () => {
-  assert.match(signup({ password: '1234567', confirmPassword: '1234567' }), /8/);
-  assert.equal(signup({ password: '12345678', confirmPassword: '12345678' }), null);
+  assert.match(
+    signup({ password: '1234567', confirmPassword: '1234567' }),
+    /8/,
+  );
+  assert.equal(
+    signup({ password: '12345678', confirmPassword: '12345678' }),
+    null,
+  );
   assert.equal(signin({ password: 'short' }), null);
 });
 

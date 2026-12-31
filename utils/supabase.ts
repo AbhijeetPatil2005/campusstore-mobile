@@ -1,4 +1,6 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
+import { Platform } from 'react-native';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_KEY;
@@ -10,6 +12,12 @@ export const MISSING_CONFIG_MESSAGE =
 export const supabase =
   url && key
     ? createClient(url, key, {
-        auth: { persistSession: false, autoRefreshToken: false },
+        auth: {
+          // On web the SDK uses localStorage by itself.
+          ...(Platform.OS === 'web' ? {} : { storage: AsyncStorage }),
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: false,
+        },
       })
     : null;

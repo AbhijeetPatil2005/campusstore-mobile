@@ -63,7 +63,9 @@ export default function CartScreen() {
           <View style={styles.footer}>
             <View style={styles.totalRow}>
               <Text style={styles.totalLabel}>Total ({itemLabel})</Text>
-              <Text style={styles.totalAmount}>{formatRupees(totalAmount)}</Text>
+              <Text style={styles.totalAmount}>
+                {formatRupees(totalAmount)}
+              </Text>
             </View>
             <Pressable
               style={({ pressed }) => [
