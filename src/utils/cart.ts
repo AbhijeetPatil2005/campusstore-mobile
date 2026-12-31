@@ -28,6 +28,29 @@ export function removeItem(items: CartItem[], productId: string): CartItem[] {
   return items.filter((item) => item.product.id !== productId);
 }
 
+// Gives cart rows the latest name, price and image after products are fetched again.
+// Returns the same array when nothing changed, so React can skip the update.
+export function refreshItems(items: CartItem[], latest: Product[]): CartItem[] {
+  let changed = false;
+
+  const refreshed = items.map((item) => {
+    const product = latest.find(({ id }) => id === item.product.id);
+    if (!product) return item;
+
+    const same =
+      product.name === item.product.name &&
+      product.price === item.product.price &&
+      product.quantity === item.product.quantity &&
+      product.image === item.product.image;
+    if (same) return item;
+
+    changed = true;
+    return { ...item, product };
+  });
+
+  return changed ? refreshed : items;
+}
+
 export function countOf(items: CartItem[], productId: string): number {
   return items.find((item) => item.product.id === productId)?.count ?? 0;
 }

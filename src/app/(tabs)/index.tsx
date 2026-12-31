@@ -131,7 +131,9 @@ export default function HomeScreen() {
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
         >
-          <Text style={styles.sectionTitle}>Shop by Category</Text>
+          <Text style={styles.sectionTitle} accessibilityRole="header">
+            Shop by Category
+          </Text>
           <Text style={styles.sectionText}>
             Everything you need between lectures: stationery, snacks, study
             gear, bottles and hostel room essentials, all from the store on

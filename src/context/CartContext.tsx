@@ -1,4 +1,10 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useState,
+  type ReactNode,
+} from 'react';
 
 import type { CartItem } from '@/types/cart';
 import type { Product } from '@/types/product';
@@ -6,6 +12,7 @@ import {
   addItem,
   countOf,
   decrementItem,
+  refreshItems,
   removeItem,
   totalCount,
   totalPrice,
@@ -19,6 +26,7 @@ type CartContextValue = {
   decrementQuantity: (productId: string) => void;
   removeFromCart: (productId: string) => void;
   clearCart: () => void;
+  refreshCartProducts: (latest: Product[]) => void;
   getProductCount: (productId: string) => number;
 };
 
@@ -42,6 +50,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clearCart = () => setCartItems([]);
 
+  // useCallback keeps the same function between renders, so the category screen
+  // can list it as an effect dependency without fetching again.
+  const refreshCartProducts = useCallback((latest: Product[]) => {
+    setCartItems((items) => refreshItems(items, latest));
+  }, []);
+
   const getProductCount = (productId: string) => countOf(cartItems, productId);
 
   return (
@@ -55,6 +69,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         decrementQuantity,
         removeFromCart,
         clearCart,
+        refreshCartProducts,
         getProductCount,
       }}
     >

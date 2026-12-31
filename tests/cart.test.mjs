@@ -5,6 +5,7 @@ import {
   addItem,
   countOf,
   decrementItem,
+  refreshItems,
   removeItem,
   totalCount,
   totalPrice,
@@ -92,4 +93,17 @@ test('removing one row keeps the others', () => {
   const rest = removeItem(cart, '1');
   assert.deepEqual(rest.map((item) => item.product.id), ['2']);
   assert.equal(totalPrice(rest), 75);
+});
+
+test('a changed price reaches the cart row and keeps its count', () => {
+  const cart = [{ product: product('1', 199), count: 2 }];
+  const refreshed = refreshItems(cart, [product('1', 219)]);
+  assert.equal(refreshed[0].count, 2);
+  assert.equal(totalPrice(refreshed), 438);
+  assert.equal(totalPrice(cart), 398);
+});
+
+test('refreshing with unchanged or unrelated products returns the same array', () => {
+  const cart = [{ product: product('1', 199), count: 2 }];
+  assert.equal(refreshItems(cart, [product('1', 199), product('2', 5)]), cart);
 });

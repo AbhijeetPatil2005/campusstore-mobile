@@ -94,8 +94,11 @@ Guests and signed-in users can read the catalogue but cannot change it. See [doc
 | Tap ADD, plus, minus, minus | 1, 2, 1, then ADD again |
 | Add items, change category, come back | Counts are unchanged |
 
+See [docs/cart.md](docs/cart.md) for how the cart works and [the A15 results](docs/test-evidence/a15-regression.md) for what was tested.
+
 ## Known limits
 
+- The cart is in memory only and resets when the app restarts.
 - Product photos are hosted on Unsplash and placehold.co. If a host is down or an address changes, the card shows a plain grey box and the rest still works.
 - When offline, the SDK retries for about 7 seconds before the error appears.
 
@@ -106,6 +109,10 @@ Taken in Chrome at phone size, using a local Supabase.
 | Home | Category | Odd count, small phone | Empty category | Unknown ID | Offline |
 | --- | --- | --- | --- | --- | --- |
 | ![Home](docs/screenshots/home.png) | ![Category](docs/screenshots/category.png) | ![Odd](docs/screenshots/category-odd-count.png) | ![Empty](docs/screenshots/category-empty.png) | ![Unknown](docs/screenshots/category-not-found.png) | ![Offline](docs/screenshots/category-offline.png) |
+
+| Quantity controls | Cart summary | Cart | Empty cart |
+| --- | --- | --- | --- |
+| ![Controls](docs/screenshots/quantity-controls.png) | ![Summary](docs/screenshots/home-with-cart.png) | ![Cart](docs/screenshots/cart.png) | ![Empty cart](docs/screenshots/cart-empty.png) |
 
 ## Milestones
 
@@ -125,3 +132,4 @@ Taken in Chrome at phone size, using a local Supabase.
 | `assignment-12` | Quantity controls on product cards |
 | `assignment-13` | Floating cart summary with derived totals |
 | `assignment-14` | Cart screen with quantity, remove, clear and empty state |
+| `assignment-15` | Cart prices follow the live catalogue, regression results |

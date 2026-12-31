@@ -7,6 +7,7 @@ import FloatingCartBar from '@/components/FloatingCartBar';
 import ProductCard from '@/components/ProductCard';
 import StatusMessage from '@/components/StatusMessage';
 import { Colors } from '@/constants/theme';
+import { useCart } from '@/context/CartContext';
 import type { Category } from '@/types/category';
 import type { Product } from '@/types/product';
 import {
@@ -21,6 +22,7 @@ type GridCell = Product | null;
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { refreshCartProducts } = useCart();
 
   const [category, setCategory] = useState<Category | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
@@ -72,7 +74,9 @@ export default function CategoryScreen() {
         setCategory(
           categoryResult.data ? toCategory(categoryResult.data) : null,
         );
-        setProducts((productsResult.data ?? []).map(toProduct));
+        const latest = (productsResult.data ?? []).map(toProduct);
+        setProducts(latest);
+        refreshCartProducts(latest);
       }
       setLoading(false);
     }
@@ -82,7 +86,7 @@ export default function CategoryScreen() {
     return () => {
       active = false;
     };
-  }, [id, attempt]);
+  }, [id, attempt, refreshCartProducts]);
 
   const cells: GridCell[] =
     products.length % 2 === 0 ? products : [...products, null];
@@ -120,7 +124,9 @@ export default function CategoryScreen() {
             contentContainerStyle={styles.list}
             ListHeaderComponent={
               <View style={styles.header}>
-                <Text style={styles.title}>{category.name}</Text>
+                <Text style={styles.title} accessibilityRole="header">
+                  {category.name}
+                </Text>
                 <Text style={styles.count}>
                   {products.length}{' '}
                   {products.length === 1 ? 'product' : 'products'}
