@@ -1,0 +1,18 @@
+Local Supabase (Postgres 17.12), database/constraints_test.sql
+
+BEGIN
+INSERT 0 1
+NOTICE:  PASS: product received a generated id
+NOTICE:  PASS: negative price rejected
+NOTICE:  PASS: unknown category rejected
+NOTICE:  PASS: null product name rejected
+NOTICE:  PASS: duplicate category name rejected
+NOTICE:  PASS: deleting a category with products rejected
+DO
+ROLLBACK
+ table_name | rls_enabled 
+------------+-------------
+ category   | t
+ products   | t
+(2 rows)
+

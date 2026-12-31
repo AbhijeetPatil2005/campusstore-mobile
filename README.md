@@ -53,6 +53,19 @@ type Product = {
 };
 ```
 
+## Database
+
+The backend is a Supabase project. `database/schema.sql` creates two tables:
+
+```text
+category (1) ────< (many) products
+  id  ◄──────────────  category_id
+```
+
+One category holds many products and each product belongs to exactly one category. The foreign key rejects products with an unknown category and blocks deleting a category that still has products. Prices are `numeric(10,2)` and cannot be negative. Row Level Security is on for both tables.
+
+Set it up in the Supabase SQL Editor on a new project by running `database/schema.sql` once. `database/constraints_test.sql` checks the rules and rolls back its own data.
+
 ## Test scenarios
 
 | Scenario | Expected |
@@ -81,3 +94,4 @@ Taken in Chrome at 390 × 844.
 | `assignment-3` | Stack plus tabs, one dynamic category screen, message for unknown IDs |
 | `assignment-4` | Typed product data linked by category, reusable product card |
 | `assignment-5` | Two-column FlatList with header, empty state and not-found state |
+| `assignment-6` | Supabase schema for categories and products, app still on local data |
