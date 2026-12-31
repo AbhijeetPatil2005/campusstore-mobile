@@ -1,35 +1,123 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ProductCard from '@/components/ProductCard';
+import StatusMessage from '@/components/StatusMessage';
 import { Colors } from '@/constants/theme';
-import { categories } from '@/data/categories';
-import { products, type Product } from '@/data/products';
+import type { Category } from '@/types/category';
+import type { Product } from '@/types/product';
+import {
+  catalogueErrorMessage,
+  toCategory,
+  toProduct,
+} from '@/utils/catalogue';
 import { showAlert } from '@/utils/show-alert';
+import { MISSING_CONFIG_MESSAGE, supabase } from '../../../utils/supabase';
+
+// null is an empty cell that keeps the last card half width in an odd list.
+type GridCell = Product | null;
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const category = categories.find((item) => item.id === id);
-  const categoryProducts = products.filter(
-    (product) => product.categoryId === id,
-  );
+
+  const [category, setCategory] = useState<Category | null>(null);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadCategory() {
+      setLoading(true);
+      setError('');
+      setCategory(null);
+      setProducts([]);
+
+      if (!supabase) {
+        setError(MISSING_CONFIG_MESSAGE);
+        setLoading(false);
+        return;
+      }
+
+      // Ids are whole numbers. Anything else cannot exist, so skip the request.
+      if (!/^\d{1,18}$/.test(id)) {
+        setLoading(false);
+        return;
+      }
+
+      const [categoryResult, productsResult] = await Promise.all([
+        supabase
+          .from('category')
+          .select('id,name,image')
+          .eq('id', id)
+          .maybeSingle(),
+        supabase
+          .from('products')
+          .select('id,category_id,name,price,quantity,image')
+          .eq('category_id', id)
+          .order('name'),
+      ]);
+
+      // Ignore the response if the screen closed or the id changed meanwhile.
+      if (!active) return;
+
+      const requestError = categoryResult.error ?? productsResult.error;
+      if (requestError) {
+        setError(catalogueErrorMessage(requestError.message));
+      } else {
+        setCategory(
+          categoryResult.data ? toCategory(categoryResult.data) : null,
+        );
+        setProducts((productsResult.data ?? []).map(toProduct));
+      }
+      setLoading(false);
+    }
+
+    void loadCategory();
+
+    return () => {
+      active = false;
+    };
+  }, [id, attempt]);
 
   const handleAdd = (product: Product) => {
     showAlert(product.name, 'The cart is coming soon.');
   };
 
+  const cells: GridCell[] =
+    products.length % 2 === 0 ? products : [...products, null];
+
   return (
     <SafeAreaView style={styles.container} edges={['bottom', 'left', 'right']}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
-      {category ? (
+      {loading ? (
+        <StatusMessage loading title="Loading products..." />
+      ) : error ? (
+        <StatusMessage
+          title="Products did not load"
+          text={error}
+          actionLabel={supabase ? 'Try again' : undefined}
+          onAction={() => setAttempt((current) => current + 1)}
+        />
+      ) : !category ? (
+        <StatusMessage
+          title="Category not found"
+          text={`There is no category with ID ${id}. Go back and pick one from Home.`}
+        />
+      ) : (
         <FlatList
-          data={categoryProducts}
+          data={cells}
           renderItem={({ item }) => (
-            <ProductCard product={item} onAdd={handleAdd} />
+            <View style={styles.cell}>
+              {item && <ProductCard product={item} onAdd={handleAdd} />}
+            </View>
           )}
-          keyExtractor={(item) => item.id}
+          keyExtractor={(item) => item?.id ?? 'empty-cell'}
           numColumns={2}
           columnWrapperStyle={styles.row}
           contentContainerStyle={styles.list}
@@ -37,29 +125,18 @@ export default function CategoryScreen() {
             <View style={styles.header}>
               <Text style={styles.title}>{category.name}</Text>
               <Text style={styles.count}>
-                {categoryProducts.length}{' '}
-                {categoryProducts.length === 1 ? 'product' : 'products'}
+                {products.length}{' '}
+                {products.length === 1 ? 'product' : 'products'}
               </Text>
             </View>
           }
           ListEmptyComponent={
-            <View style={styles.empty}>
-              <Text style={styles.emptyTitle}>Nothing here yet</Text>
-              <Text style={styles.description}>
-                {category.name} is a real shelf, but it has no products right
-                now. Check back soon.
-              </Text>
-            </View>
+            <StatusMessage
+              title="Nothing here yet"
+              text={`${category.name} is a real shelf, but it has no products right now. Check back soon.`}
+            />
           }
         />
-      ) : (
-        <View style={styles.message}>
-          <Text style={styles.heading}>Category not found</Text>
-          <Text style={styles.description}>
-            There is no category with ID {id ?? 'unknown'}. Go back and pick one
-            from Home.
-          </Text>
-        </View>
       )}
     </SafeAreaView>
   );
@@ -77,6 +154,10 @@ const styles = StyleSheet.create({
     gap: 12,
     marginBottom: 12,
   },
+  cell: {
+    flex: 1,
+    minWidth: 0,
+  },
   header: {
     marginBottom: 16,
   },
@@ -88,34 +169,6 @@ const styles = StyleSheet.create({
   count: {
     marginTop: 4,
     fontSize: 14,
-    color: Colors.inkSoft,
-  },
-  empty: {
-    alignItems: 'center',
-    paddingVertical: 48,
-  },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: Colors.ink,
-  },
-  message: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-  },
-  heading: {
-    fontSize: 22,
-    fontWeight: '700',
-    textAlign: 'center',
-    color: Colors.ink,
-  },
-  description: {
-    marginTop: 6,
-    fontSize: 15,
-    lineHeight: 22,
-    textAlign: 'center',
     color: Colors.inkSoft,
   },
 });

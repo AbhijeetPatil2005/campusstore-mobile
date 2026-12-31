@@ -24,36 +24,32 @@ Root Stack
 └── category/[id] opened from a category card on Home
 ```
 
+## How data flows
+
+```text
+Screen → Supabase SDK → HTTPS Data API → grants and row policies → PostgreSQL
+```
+
+Home loads all categories. A category page takes `id` from the route and runs two requests at once with `Promise.all`: the category itself (`maybeSingle`) and its products (`eq('category_id', id)`). Database ids are numbers and are converted to strings, because route params are strings.
+
+Each screen separates four outcomes: loading, request failed (with a retry), nothing found, and an empty list. If a page closes or its id changes before a response arrives, that response is ignored.
+
 ## Folders
 
 ```text
+database/                SQL: schema, seed, permissions, queries, constraint checks
+docs/                    screenshots, security notes, test output
+postman/                 Data API collection
+utils/supabase.ts        Supabase client
 src/
   app/
     _layout.tsx          root Stack
-    (tabs)/
-      _layout.tsx        tab bar
-      index.tsx          Home
-      explore.tsx        Explore
+    (tabs)/              Home and Explore
     category/[id].tsx    product list for one category
-  components/            CategoryCard, ProductCard, tab bars
+  components/            cards, status message, tab bars
   constants/theme.ts     colours
-  data/                  categories and products
-  utils/show-alert.ts    alert that also works in the browser
-```
-
-## Data
-
-```ts
-type Category = { id: string; name: string; image: string };
-
-type Product = {
-  id: string;
-  categoryId: string; // matches Category.id
-  name: string;
-  price: number;      // rupees, the ₹ sign is added in the UI
-  quantity: string;   // pack size, e.g. '3 pcs'
-  image: string;
-};
+  types/                 Category, Product
+  utils/                 row conversion, error text, alert
 ```
 
 ## Database
@@ -78,26 +74,31 @@ Set it up in the Supabase SQL Editor on a new project, in this order:
 
 Guests and signed-in users can read the catalogue but cannot change it. See [docs/data-api-security.md](docs/data-api-security.md).
 
-> Category pages still read products from `src/data/`. Those ids match a freshly seeded database (1 to 6). The next milestone removes the local data.
-
 ## Test scenarios
 
 | Scenario | Expected |
 | --- | --- |
-| Type in the search box, then clear it | Preview appears for real text only, clear button appears for any input |
-| Open each category | Header shows its name, list shows only its products, two per row |
+| Start without `.env` | "Supabase is not configured", no crash |
+| Open each category | Only its products from the database, two per row |
+| Open Stationery or Study Gear (odd count) | Last card stays half width, count is correct |
+| Add a product or change a price in Supabase, reopen the category | Change is visible without a code edit |
+| Open Campus Merch | "Nothing here yet" |
+| Open `/category/999` or `/category/abc` | "Category not found" |
+| Go offline and open a category | "Products did not load" with a retry |
 | Tap ADD | Alert names that product |
-| Open Campus Merch, which has no products | "Nothing here yet" |
-| Open `/category/999` | "Category not found" |
-| Go back | Returns to Home |
+
+## Known limits
+
+- Product photos are hosted on Unsplash and placehold.co. If a host is down or an address changes, the card shows a plain grey box and the rest still works.
+- When offline, the SDK retries for about 7 seconds before the error appears.
 
 ## Screenshots
 
-Taken in Chrome at 390 × 844.
+Taken in Chrome at phone size, using a local Supabase.
 
-| Home | Category | Empty category | Unknown ID |
-| --- | --- | --- | --- |
-| ![Home](docs/screenshots/home.png) | ![Category](docs/screenshots/category.png) | ![Empty](docs/screenshots/category-empty.png) | ![Unknown](docs/screenshots/category-not-found.png) |
+| Home | Category | Odd count, small phone | Empty category | Unknown ID | Offline |
+| --- | --- | --- | --- | --- | --- |
+| ![Home](docs/screenshots/home.png) | ![Category](docs/screenshots/category.png) | ![Odd](docs/screenshots/category-odd-count.png) | ![Empty](docs/screenshots/category-empty.png) | ![Unknown](docs/screenshots/category-not-found.png) | ![Offline](docs/screenshots/category-offline.png) |
 
 ## Milestones
 
@@ -112,3 +113,4 @@ Taken in Chrome at 390 × 844.
 | `assignment-7` | Seed data and SQL queries |
 | `assignment-8` | Read-only grants, row policies and a Postman collection |
 | `assignment-9` | Home loads categories from Supabase with loading, error and empty states |
+| `assignment-10` | Category products from Supabase, local data removed |
