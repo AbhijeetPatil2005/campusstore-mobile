@@ -1,9 +1,7 @@
-export type Category = {
-  id: string;
-  name: string;
-  image: string;
-};
+import type { Category } from '@/types/category';
 
+// Only the category screen still uses this list. The ids match a freshly seeded
+// database, so live categories from Home open the right local products.
 export const categories: Category[] = [
   {
     id: '1',

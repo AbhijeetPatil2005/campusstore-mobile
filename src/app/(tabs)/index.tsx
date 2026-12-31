@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -11,13 +11,57 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
+import StatusMessage from '@/components/StatusMessage';
 import { Colors } from '@/constants/theme';
-import { categories, type Category } from '@/data/categories';
+import type { Category } from '@/types/category';
+import { catalogueErrorMessage, toCategory } from '@/utils/catalogue';
+import { MISSING_CONFIG_MESSAGE, supabase } from '../../../utils/supabase';
 
 export default function HomeScreen() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
+
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadCategories() {
+      setLoading(true);
+      setError('');
+
+      if (!supabase) {
+        setError(MISSING_CONFIG_MESSAGE);
+        setLoading(false);
+        return;
+      }
+
+      const result = await supabase
+        .from('category')
+        .select('id,name,image')
+        .order('id');
+
+      // The screen may have closed while the request was running.
+      if (!active) return;
+
+      if (result.error) {
+        setError(catalogueErrorMessage(result.error.message));
+      } else {
+        setCategories(result.data.map(toCategory));
+      }
+      setLoading(false);
+    }
+
+    void loadCategories();
+
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
 
   const handleCategoryPress = (category: Category) => {
     router.push({
@@ -81,16 +125,32 @@ export default function HomeScreen() {
             campus.
           </Text>
 
-          <View style={styles.grid}>
-            {categories.map((category) => (
-              <View key={category.id} style={styles.gridCell}>
-                <CategoryCard
-                  category={category}
-                  onPress={handleCategoryPress}
-                />
-              </View>
-            ))}
-          </View>
+          {loading ? (
+            <StatusMessage loading title="Loading categories..." />
+          ) : error ? (
+            <StatusMessage
+              title="Categories did not load"
+              text={error}
+              actionLabel={supabase ? 'Try again' : undefined}
+              onAction={() => setAttempt((current) => current + 1)}
+            />
+          ) : categories.length === 0 ? (
+            <StatusMessage
+              title="No categories yet"
+              text="The store has not listed anything. Check back soon."
+            />
+          ) : (
+            <View style={styles.grid}>
+              {categories.map((category) => (
+                <View key={category.id} style={styles.gridCell}>
+                  <CategoryCard
+                    category={category}
+                    onPress={handleCategoryPress}
+                  />
+                </View>
+              ))}
+            </View>
+          )}
         </ScrollView>
       </View>
     </SafeAreaView>

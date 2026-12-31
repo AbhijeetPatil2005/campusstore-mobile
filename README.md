@@ -6,8 +6,11 @@ A mobile store for campus essentials: stationery, snacks, study gear, bottles an
 
 ```bash
 npm install
+cp .env.example .env   # then fill in both values
 npx expo start
 ```
+
+`EXPO_PUBLIC_SUPABASE_URL` is your project URL and `EXPO_PUBLIC_SUPABASE_KEY` is your publishable key, both from the Supabase dashboard under Connect. Restart Expo after editing `.env`. Set up the tables first, see [Database](#database).
 
 Open it on a phone or emulator, or press `w` for the browser. Type check with `npm run typecheck`.
 
@@ -75,6 +78,8 @@ Set it up in the Supabase SQL Editor on a new project, in this order:
 
 Guests and signed-in users can read the catalogue but cannot change it. See [docs/data-api-security.md](docs/data-api-security.md).
 
+> Category pages still read products from `src/data/`. Those ids match a freshly seeded database (1 to 6). The next milestone removes the local data.
+
 ## Test scenarios
 
 | Scenario | Expected |
@@ -106,3 +111,4 @@ Taken in Chrome at 390 × 844.
 | `assignment-6` | Supabase schema for categories and products, app still on local data |
 | `assignment-7` | Seed data and SQL queries |
 | `assignment-8` | Read-only grants, row policies and a Postman collection |
+| `assignment-9` | Home loads categories from Supabase with loading, error and empty states |
