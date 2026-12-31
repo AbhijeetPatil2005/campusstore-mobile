@@ -68,9 +68,12 @@ Set it up in the Supabase SQL Editor on a new project, in this order:
 
 1. `database/schema.sql`, once
 2. `database/seed.sql`, which adds 6 categories and 18 products and skips rows that already exist
-3. `database/constraints_test.sql`, optional. It checks the rules and rolls back its own data, but it uses up some generated IDs, so run it after the seed.
+3. `database/permissions.sql`, which makes both tables read-only for the app
+4. `database/constraints_test.sql`, optional. It checks the rules and rolls back its own data, but it uses up some generated IDs, so run it after the seed.
 
 `database/queries.sql` holds the stock-listing queries. Their output is in `docs/test-evidence/a07-queries.txt`. Campus Merch has no products on purpose, and Stationery (5) and Study Gear (3) have odd counts. Two products use temporary placeholder images: Yellow Highlighter and Extension Board.
+
+Guests and signed-in users can read the catalogue but cannot change it. See [docs/data-api-security.md](docs/data-api-security.md).
 
 ## Test scenarios
 
@@ -102,3 +105,4 @@ Taken in Chrome at 390 × 844.
 | `assignment-5` | Two-column FlatList with header, empty state and not-found state |
 | `assignment-6` | Supabase schema for categories and products, app still on local data |
 | `assignment-7` | Seed data and SQL queries |
+| `assignment-8` | Read-only grants, row policies and a Postman collection |

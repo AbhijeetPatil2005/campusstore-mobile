@@ -1,0 +1,43 @@
+Local Supabase. Collection: postman/campusstore.postman_collection.json, run with Newman.
+The publishable key is not printed.
+
+→ All categories
+  GET http://127.0.0.1:54321/rest/v1/category?select=id,name,image&order=id [200 OK, 1.16kB, 154ms]
+  √  200 OK
+  √  returns categories
+
+→ All products
+  GET http://127.0.0.1:54321/rest/v1/products?select=id,name,price,quantity,category_id&order=id [200 OK, 1.99kB, 13ms]
+  √  200 OK
+  √  returns products
+
+→ Products in one category
+  GET http://127.0.0.1:54321/rest/v1/products?select=id,name,price,category_id&category_id=eq.1 [200 OK, 770B, 20ms]
+  √  200 OK
+  √  only that category
+
+→ Products under 100, cheapest first
+  GET http://127.0.0.1:54321/rest/v1/products?select=name,price&price=lt.100&order=price.asc [200 OK, 767B, 17ms]
+  √  200 OK
+  √  filtered and sorted
+
+→ Guest price update is denied
+  PATCH http://127.0.0.1:54321/rest/v1/products?id=eq.1 [401 Unauthorized, 535B, 34ms]
+  √  write denied
+  √  permission error
+
+→ Price is unchanged
+  GET http://127.0.0.1:54321/rest/v1/products?select=id,price&id=eq.1 [200 OK, 429B, 18ms]
+  √  200 OK
+  √  same price as before
+
+assertions: 12 executed, 0 failed
+
+Hiding a product (Wall Clock) with is_available
+before:   [{"name":"Wall Clock"}]
+disabled: []
+restored: [{"name":"Wall Clock"}]
+
+Other guest writes
+INSERT category: HTTP 401
+DELETE product 1: HTTP 401

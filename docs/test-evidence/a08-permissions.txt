@@ -1,0 +1,29 @@
+Local Supabase, database/permissions.sql
+
+ tablename | policyname | cmd | roles 
+-----------+------------+-----+-------
+(0 rows)
+
+REVOKE
+GRANT
+GRANT
+ALTER TABLE
+ALTER TABLE
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+     role      |   table_name    | can_select | can_insert | can_update | can_delete 
+---------------+-----------------+------------+------------+------------+------------
+ anon          | public.category | t          | f          | f          | f
+ anon          | public.products | t          | f          | f          | f
+ authenticated | public.category | t          | f          | f          | f
+ authenticated | public.products | t          | f          | f          | f
+(4 rows)
+
+ tablename |           policyname            |  cmd   |        roles         |     qual     
+-----------+---------------------------------+--------+----------------------+--------------
+ category  | Catalogue categories are public | SELECT | {anon,authenticated} | true
+ products  | Available products are public   | SELECT | {anon,authenticated} | is_available
+(2 rows)
+
