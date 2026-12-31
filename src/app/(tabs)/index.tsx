@@ -92,7 +92,7 @@ export default function HomeScreen() {
               styles.accountButton,
               pressed && styles.pressed,
             ]}
-            onPress={() => router.push('/signup')}
+            onPress={() => router.push('/profile')}
             accessibilityRole="button"
             accessibilityLabel="Open account"
           >

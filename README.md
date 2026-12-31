@@ -25,8 +25,8 @@ Root Stack
 │   └── Explore   store location and hours
 ├── category/[id] opened from a category card on Home
 ├── cart          opened from the cart bar on Home and category pages
-├── signup        create account or sign in, opened from Account on Home
-└── profile       opened after a successful sign-in
+├── profile       opened from Account on Home, sends guests to signup
+└── signup        create account or sign in
 ```
 
 ## How data flows
@@ -52,12 +52,13 @@ src/
     (tabs)/              Home and Explore
     category/[id].tsx    product list for one category
     cart.tsx             cart
+    profile.tsx          signed-in user, checked with the server
     signup.tsx           create account and sign-in form
   components/            cards, status message, tab bars
   constants/theme.ts     colours
   context/CartContext.tsx  shared cart
   types/                 Category, Product, CartItem
-  utils/                 row conversion, error text, cart updates, form checks, confirm dialog
+  utils/                 row conversion, error text, cart updates, form checks, profile text, confirm dialog
 ```
 
 ## Database
@@ -95,6 +96,10 @@ Guests and signed-in users can read the catalogue but cannot change it. See [doc
 | Wrong password, or offline | Error on the form, no navigation |
 | Tap Create account several times quickly | One request |
 | Sign up on a project that requires email confirmation | Message about the confirmation link, profile stays closed |
+| Tap Account as a guest | Create account form opens, no profile content appears |
+| Open the profile when signed in | That account's name, email, initials and join date |
+| Open the profile offline | "Your profile did not load" with a retry |
+| Open the profile after the account was deleted | "Your session has ended", no old details |
 | Start without `.env` | "Supabase is not configured", no crash |
 | Open each category | Only its products from the database, two per row |
 | Open Stationery or Study Gear (odd count) | Last card stays half width, count is correct |
@@ -146,3 +151,4 @@ Taken in Chrome at phone size, using a local Supabase.
 | `assignment-15` | Cart prices follow the live catalogue, regression results |
 | `assignment-16` | Account form with create and sign-in modes and validation |
 | `assignment-17` | Sign-up and sign-in with Supabase Auth |
+| `assignment-18` | Profile page behind a session check |

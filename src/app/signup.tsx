@@ -1,4 +1,4 @@
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useRef, useState } from 'react';
 import {
@@ -20,7 +20,11 @@ import { MISSING_CONFIG_MESSAGE, supabase } from '../../utils/supabase';
 export default function SignupScreen() {
   const router = useRouter();
 
-  const [mode, setMode] = useState<AuthMode>('signup');
+  const params = useLocalSearchParams<{ mode?: string }>();
+
+  const [mode, setMode] = useState<AuthMode>(
+    params.mode === 'signin' ? 'signin' : 'signup',
+  );
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
