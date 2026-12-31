@@ -1,9 +1,27 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CategoryCard from '@/components/CategoryCard';
 import { Colors } from '@/constants/theme';
+import { categories, type Category } from '@/data/categories';
+import { showAlert } from '@/utils/show-alert';
 
 export default function HomeScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const trimmedQuery = searchQuery.trim();
+
+  const handleCategoryPress = (category: Category) => {
+    showAlert(category.name, `You picked ${category.name}.`);
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
@@ -19,21 +37,56 @@ export default function HomeScreen() {
 
       <View style={styles.body}>
         <View style={styles.searchSection}>
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search notebooks, snacks, lamps..."
-            placeholderTextColor={Colors.placeholder}
-            accessibilityLabel="Search campus items"
-          />
+          <View style={styles.searchBox}>
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Search notebooks, snacks, lamps..."
+              placeholderTextColor={Colors.placeholder}
+              accessibilityLabel="Search campus items"
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              autoCorrect={false}
+              returnKeyType="search"
+            />
+            {searchQuery.length > 0 && (
+              <Pressable
+                style={styles.clearButton}
+                onPress={() => setSearchQuery('')}
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+              >
+                <Text style={styles.clearText}>✕</Text>
+              </Pressable>
+            )}
+          </View>
+          {trimmedQuery.length > 0 && (
+            <Text style={styles.searchPreview}>
+              Searching for: {trimmedQuery}
+            </Text>
+          )}
         </View>
 
-        <ScrollView contentContainerStyle={styles.scrollContent}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+        >
           <Text style={styles.sectionTitle}>Shop by Category</Text>
           <Text style={styles.sectionText}>
             Everything you need between lectures: stationery, snacks, study
             gear, bottles and hostel room essentials, all from the store on
             campus.
           </Text>
+
+          <View style={styles.grid}>
+            {categories.map((category) => (
+              <View key={category.id} style={styles.gridCell}>
+                <CategoryCard
+                  category={category}
+                  onPress={handleCategoryPress}
+                />
+              </View>
+            ))}
+          </View>
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -92,15 +145,36 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     paddingBottom: 8,
   },
-  searchInput: {
-    minHeight: 48,
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
     borderWidth: 1,
     borderColor: Colors.border,
     borderRadius: 10,
     backgroundColor: Colors.card,
+  },
+  searchInput: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 48,
     paddingHorizontal: 14,
     fontSize: 16,
     color: Colors.ink,
+  },
+  clearButton: {
+    width: 44,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  clearText: {
+    fontSize: 16,
+    color: Colors.inkSoft,
+  },
+  searchPreview: {
+    marginTop: 8,
+    fontSize: 14,
+    color: Colors.inkSoft,
   },
   scrollContent: {
     paddingHorizontal: 20,
@@ -117,5 +191,15 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
     color: Colors.inkSoft,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginTop: 16,
+    marginHorizontal: -5,
+  },
+  gridCell: {
+    width: '33.333%',
+    padding: 5,
   },
 });

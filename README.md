@@ -16,3 +16,4 @@ Open it on a phone or emulator, or press `w` for the browser. Type check with `n
 | Tag | What it adds |
 | --- | --- |
 | `assignment-1` | Static home screen: header, search box and category section |
+| `assignment-2` | Controlled search box with preview, reusable category cards from a typed array |
