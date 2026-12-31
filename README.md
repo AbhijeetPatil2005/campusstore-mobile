@@ -64,7 +64,13 @@ category (1) ────< (many) products
 
 One category holds many products and each product belongs to exactly one category. The foreign key rejects products with an unknown category and blocks deleting a category that still has products. Prices are `numeric(10,2)` and cannot be negative. Row Level Security is on for both tables.
 
-Set it up in the Supabase SQL Editor on a new project by running `database/schema.sql` once. `database/constraints_test.sql` checks the rules and rolls back its own data.
+Set it up in the Supabase SQL Editor on a new project, in this order:
+
+1. `database/schema.sql`, once
+2. `database/seed.sql`, which adds 6 categories and 18 products and skips rows that already exist
+3. `database/constraints_test.sql`, optional. It checks the rules and rolls back its own data, but it uses up some generated IDs, so run it after the seed.
+
+`database/queries.sql` holds the stock-listing queries. Their output is in `docs/test-evidence/a07-queries.txt`. Campus Merch has no products on purpose, and Stationery (5) and Study Gear (3) have odd counts. Two products use temporary placeholder images: Yellow Highlighter and Extension Board.
 
 ## Test scenarios
 
@@ -95,3 +101,4 @@ Taken in Chrome at 390 × 844.
 | `assignment-4` | Typed product data linked by category, reusable product card |
 | `assignment-5` | Two-column FlatList with header, empty state and not-found state |
 | `assignment-6` | Supabase schema for categories and products, app still on local data |
+| `assignment-7` | Seed data and SQL queries |

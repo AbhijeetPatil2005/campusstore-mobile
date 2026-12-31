@@ -1,0 +1,125 @@
+Local Supabase, database/queries.sql after database/seed.sql
+
+ id |      name       |                                       image                                       
+----+-----------------+-----------------------------------------------------------------------------------
+  1 | Stationery      | https://images.unsplash.com/photo-1452860606245-08befc0ff44b?w=500&h=500&fit=crop
+  2 | Snacks          | https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=500&h=500&fit=crop
+  3 | Study Gear      | https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=500&h=500&fit=crop
+  4 | Bottles & Mugs  | https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=500&h=500&fit=crop
+  5 | Room Essentials | https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=500&h=500&fit=crop
+  6 | Campus Merch    | https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=500&h=500&fit=crop
+(6 rows)
+
+ id | category_id |        name         | quantity  | price  
+----+-------------+---------------------+-----------+--------
+  1 |           1 | Spiral Sketchbook   | 60 sheets | 120.00
+  2 |           1 | Yellow Highlighter  | 1 pc      |  25.00
+  3 |           1 | Colour Pencils      | 12 pcs    |  80.00
+  4 |           1 | Black Gel Pen       | 1 pc      |  30.00
+  5 |           1 | Ruled Notebook      | 200 pages |  50.00
+  6 |           2 | Bananas             | 6 pcs     |  45.00
+  7 |           2 | Dark Chocolate      | 80 g      |  90.00
+  8 |           2 | Choco Chip Cookies  | 150 g     |  55.00
+  9 |           2 | Baked Chips         | 40 g      |  20.00
+ 10 |           3 | Wireless Headphones | 1 pc      | 999.00
+ 11 |           3 | Basic Calculator    | 1 pc      | 295.00
+ 12 |           3 | Desk Lamp           | 1 pc      | 649.00
+ 13 |           4 | Coffee Mug          | 330 ml    | 199.00
+ 14 |           4 | Insulated Bottle    | 500 ml    | 349.00
+ 15 |           5 | Extension Board     | 4 sockets | 279.00
+ 16 |           5 | Wooden Stool        | 1 pc      | 549.00
+ 17 |           5 | Laundry Basket      | 45 L      | 299.00
+ 18 |           5 | Wall Clock          | 1 pc      | 249.00
+(18 rows)
+
+ id |        name        | quantity  | price  
+----+--------------------+-----------+--------
+  4 | Black Gel Pen      | 1 pc      |  30.00
+  3 | Colour Pencils     | 12 pcs    |  80.00
+  5 | Ruled Notebook     | 200 pages |  50.00
+  1 | Spiral Sketchbook  | 60 sheets | 120.00
+  2 | Yellow Highlighter | 1 pc      |  25.00
+(5 rows)
+
+ id |       name       | price  
+----+------------------+--------
+ 14 | Insulated Bottle | 349.00
+(1 row)
+
+        name        | price 
+--------------------+-------
+ Baked Chips        | 20.00
+ Yellow Highlighter | 25.00
+ Black Gel Pen      | 30.00
+ Bananas            | 45.00
+ Ruled Notebook     | 50.00
+ Choco Chip Cookies | 55.00
+ Colour Pencils     | 80.00
+ Dark Chocolate     | 90.00
+(8 rows)
+
+        name         | price  
+---------------------+--------
+ Baked Chips         |  20.00
+ Yellow Highlighter  |  25.00
+ Black Gel Pen       |  30.00
+ Bananas             |  45.00
+ Ruled Notebook      |  50.00
+ Choco Chip Cookies  |  55.00
+ Colour Pencils      |  80.00
+ Dark Chocolate      |  90.00
+ Spiral Sketchbook   | 120.00
+ Coffee Mug          | 199.00
+ Wall Clock          | 249.00
+ Extension Board     | 279.00
+ Basic Calculator    | 295.00
+ Laundry Basket      | 299.00
+ Insulated Bottle    | 349.00
+ Wooden Stool        | 549.00
+ Desk Lamp           | 649.00
+ Wireless Headphones | 999.00
+(18 rows)
+
+       product       |    category     | price  
+---------------------+-----------------+--------
+ Coffee Mug          | Bottles & Mugs  | 199.00
+ Insulated Bottle    | Bottles & Mugs  | 349.00
+ Extension Board     | Room Essentials | 279.00
+ Laundry Basket      | Room Essentials | 299.00
+ Wall Clock          | Room Essentials | 249.00
+ Wooden Stool        | Room Essentials | 549.00
+ Baked Chips         | Snacks          |  20.00
+ Bananas             | Snacks          |  45.00
+ Choco Chip Cookies  | Snacks          |  55.00
+ Dark Chocolate      | Snacks          |  90.00
+ Black Gel Pen       | Stationery      |  30.00
+ Colour Pencils      | Stationery      |  80.00
+ Ruled Notebook      | Stationery      |  50.00
+ Spiral Sketchbook   | Stationery      | 120.00
+ Yellow Highlighter  | Stationery      |  25.00
+ Basic Calculator    | Study Gear      | 295.00
+ Desk Lamp           | Study Gear      | 649.00
+ Wireless Headphones | Study Gear      | 999.00
+(18 rows)
+
+    category     | product_count 
+-----------------+---------------
+ Stationery      |             5
+ Snacks          |             4
+ Study Gear      |             3
+ Bottles & Mugs  |             2
+ Room Essentials |             4
+ Campus Merch    |             0
+(6 rows)
+
+ id |        name        |                                 image                                  
+----+--------------------+------------------------------------------------------------------------
+  2 | Yellow Highlighter | https://placehold.co/500x500/FFF3B0/14213D/png?text=Yellow+Highlighter
+(1 row)
+
+UPDATE 1
+ id |        name        |                                 image                                  
+----+--------------------+------------------------------------------------------------------------
+  2 | Yellow Highlighter | https://placehold.co/500x500/FFF3B0/14213D/png?text=Yellow+Highlighter
+(1 row)
+
