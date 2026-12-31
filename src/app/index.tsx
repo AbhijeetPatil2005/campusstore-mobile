@@ -1,0 +1,121 @@
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Colors } from '@/constants/theme';
+
+export default function HomeScreen() {
+  return (
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+      <View style={styles.header}>
+        <View style={styles.brandRow}>
+          <Text style={styles.brand}>CampusStore</Text>
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>Open till 9 PM</Text>
+          </View>
+        </View>
+        <Text style={styles.tagline}>Ready for your next class</Text>
+        <Text style={styles.location}>📍 Main Block, Ground Floor</Text>
+      </View>
+
+      <View style={styles.body}>
+        <View style={styles.searchSection}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search notebooks, snacks, lamps..."
+            placeholderTextColor={Colors.placeholder}
+            accessibilityLabel="Search campus items"
+          />
+        </View>
+
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          <Text style={styles.sectionTitle}>Shop by Category</Text>
+          <Text style={styles.sectionText}>
+            Everything you need between lectures: stationery, snacks, study
+            gear, bottles and hostel room essentials, all from the store on
+            campus.
+          </Text>
+        </ScrollView>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Colors.ink,
+  },
+  header: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 20,
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  brand: {
+    flexShrink: 1,
+    fontSize: 28,
+    fontWeight: '800',
+    color: Colors.onDark,
+  },
+  badge: {
+    backgroundColor: Colors.accent,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  badgeText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: Colors.ink,
+  },
+  tagline: {
+    marginTop: 6,
+    fontSize: 16,
+    color: Colors.onDark,
+  },
+  location: {
+    marginTop: 10,
+    fontSize: 14,
+    color: Colors.onDarkSoft,
+  },
+  body: {
+    flex: 1,
+    backgroundColor: Colors.page,
+  },
+  searchSection: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 8,
+  },
+  searchInput: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 10,
+    backgroundColor: Colors.card,
+    paddingHorizontal: 14,
+    fontSize: 16,
+    color: Colors.ink,
+  },
+  scrollContent: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 32,
+  },
+  sectionTitle: {
+    fontSize: 21,
+    fontWeight: '700',
+    color: Colors.ink,
+  },
+  sectionText: {
+    marginTop: 6,
+    fontSize: 15,
+    lineHeight: 22,
+    color: Colors.inkSoft,
+  },
+});
