@@ -12,7 +12,7 @@ npx expo start
 
 `EXPO_PUBLIC_SUPABASE_URL` is your project URL and `EXPO_PUBLIC_SUPABASE_KEY` is your publishable key, both from the Supabase dashboard under Connect. Restart Expo after editing `.env`. Set up the tables first, see [Database](#database).
 
-Open it on a phone or emulator, or press `w` for the browser. Type check with `npm run typecheck`.
+Open it on a phone or emulator, or press `w` for the browser. Type check with `npm run typecheck`, run the unit tests with `npm test`.
 
 ## Navigation
 
@@ -48,8 +48,9 @@ src/
     category/[id].tsx    product list for one category
   components/            cards, status message, tab bars
   constants/theme.ts     colours
-  types/                 Category, Product
-  utils/                 row conversion, error text, alert
+  context/CartContext.tsx  shared cart
+  types/                 Category, Product, CartItem
+  utils/                 row conversion, error text, cart updates
 ```
 
 ## Database
@@ -85,7 +86,7 @@ Guests and signed-in users can read the catalogue but cannot change it. See [doc
 | Open Campus Merch | "Nothing here yet" |
 | Open `/category/999` or `/category/abc` | "Category not found" |
 | Go offline and open a category | "Products did not load" with a retry |
-| Tap ADD | Alert names that product |
+| Tap ADD twice, change category, come back | One cart row with count 2, still there |
 
 ## Known limits
 
@@ -114,3 +115,4 @@ Taken in Chrome at phone size, using a local Supabase.
 | `assignment-8` | Read-only grants, row policies and a Postman collection |
 | `assignment-9` | Home loads categories from Supabase with loading, error and empty states |
 | `assignment-10` | Category products from Supabase, local data removed |
+| `assignment-11` | Shared cart in React Context, ADD puts a product in the cart |

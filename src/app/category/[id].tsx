@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import ProductCard from '@/components/ProductCard';
 import StatusMessage from '@/components/StatusMessage';
 import { Colors } from '@/constants/theme';
+import { useCart } from '@/context/CartContext';
 import type { Category } from '@/types/category';
 import type { Product } from '@/types/product';
 import {
@@ -13,7 +14,6 @@ import {
   toCategory,
   toProduct,
 } from '@/utils/catalogue';
-import { showAlert } from '@/utils/show-alert';
 import { MISSING_CONFIG_MESSAGE, supabase } from '../../../utils/supabase';
 
 // null is an empty cell that keeps the last card half width in an odd list.
@@ -21,6 +21,7 @@ type GridCell = Product | null;
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { cartItems, getProductCount } = useCart();
 
   const [category, setCategory] = useState<Category | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
@@ -84,10 +85,6 @@ export default function CategoryScreen() {
     };
   }, [id, attempt]);
 
-  const handleAdd = (product: Product) => {
-    showAlert(product.name, 'The cart is coming soon.');
-  };
-
   const cells: GridCell[] =
     products.length % 2 === 0 ? products : [...products, null];
 
@@ -114,7 +111,7 @@ export default function CategoryScreen() {
           data={cells}
           renderItem={({ item }) => (
             <View style={styles.cell}>
-              {item && <ProductCard product={item} onAdd={handleAdd} />}
+              {item && <ProductCard product={item} />}
             </View>
           )}
           keyExtractor={(item) => item?.id ?? 'empty-cell'}
@@ -127,6 +124,16 @@ export default function CategoryScreen() {
               <Text style={styles.count}>
                 {products.length}{' '}
                 {products.length === 1 ? 'product' : 'products'}
+              </Text>
+              {/* Temporary, until the cart has its own summary. */}
+              <Text style={styles.count}>
+                In cart:{' '}
+                {cartItems
+                  .map(
+                    ({ product }) =>
+                      `${product.name} × ${getProductCount(product.id)}`,
+                  )
+                  .join(', ') || 'nothing yet'}
               </Text>
             </View>
           }
